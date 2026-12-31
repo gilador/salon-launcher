@@ -16,7 +16,7 @@ final class NewYork extends Place {
         for (int a = 0; a < nx; a++) {
             for (int n = 0; n < ny; n++) {
                 int glass = dark;
-                if (b.lamps() && rnd(sd + a * 17 + n * 5.3) < .46) glass = alpha(rnd(sd + a * 3 + n) < .25 ? c(220, 232, 255) : c(255, 206, 124), b.e.lamp * (1 - d));
+                if (rnd(sd + a * 17 + n * 5.3) < .46) glass = Light.over(dark, alpha(rnd(sd + a * 3 + n) < .25 ? c(220, 232, 255) : c(255, 206, 124), b.e.lamp * (1 - d)));
                 b.rect(glass, x - w / 2 + (a + .32) * w / nx, y + 3 + n * 4.4, w / nx * .42, 2.1);
             }
         }

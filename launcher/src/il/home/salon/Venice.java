@@ -87,8 +87,8 @@ final class Venice extends Place {
             b.begin().move(x - 3.4, B - 24).line(x - 3.4, B - 33).quad(x - 3, B - 38, x, B - 41).quad(x + 3, B - 38, x + 3.4, B - 33).line(x + 3.4, B - 24).close().fill(b.glass(rnd(k + 4) < .7, c(92, 78, 92), d, 1));
         }
         b.rect(b.lit(c(246, 240, 230), d), x0, B - 19, w, 21);
-        for (int k = 0; k < 20; k++) b.door(b.lamps() ? alpha(c(255, 190, 100), b.e.lamp * .85) : b.lit(c(110, 96, 108), d), x0 + 1.4 + k * 5.6, B - 15, 3, 5);
-        for (int k = 0; k < 13; k++) b.door(b.lamps() ? alpha(c(255, 180, 90), b.e.lamp * .85) : b.lit(c(96, 82, 96), d), x0 + 1.8 + k * 8.6, B - 5, 5, 7);
+        for (int k = 0; k < 20; k++) b.door(Light.over(b.lit(c(110, 96, 108), d), alpha(c(255, 190, 100), b.e.lamp * .85)), x0 + 1.4 + k * 5.6, B - 15, 3, 5);
+        for (int k = 0; k < 13; k++) b.door(Light.over(b.lit(c(96, 82, 96), d), alpha(c(255, 180, 90), b.e.lamp * .85)), x0 + 1.8 + k * 8.6, B - 5, 5, 7);
         for (int k = 0; k < 22; k++) b.poly(b.lit(c(250, 246, 238), d), x0 + k * 5.1, B - 46, x0 + 2.5 + k * 5.1, B - 51, x0 + 5.1 + k * 5.1, B - 46);
     }
 
@@ -98,7 +98,7 @@ final class Venice extends Place {
         int w = c(240, 238, 234), lead = c(178, 190, 198);
         b.two(w, x - 26, B - 24, 52, 26, d);
         b.poly(b.lit(w, d), x - 13, B - 24, x, B - 34, x + 13, B - 24);
-        b.door(b.lamps() ? warm(b.e.lamp * .8) : b.lit(c(110, 104, 118), d), x - 5, B - 14, 10, 16);
+        b.door(Light.over(b.lit(c(110, 104, 118), d), warm(b.e.lamp * .8)), x - 5, B - 14, 10, 16);
         b.two(w, x - 17, B - 42, 34, 18, d);
         b.dome(x, B - 42, 17.5, 23, lead, d);
         b.two(w, x - 3.4, B - 72, 6.8, 9, d);

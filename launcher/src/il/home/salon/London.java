@@ -78,7 +78,7 @@ final class London extends Place {
         for (int l = 0; l < 9; l++) b.seg(line, .6, x - 11, B - 110 + l * 12, x + 11, B - 110 + l * 12);
         b.two(dim(st, 1.05), x - 13, B - 144, 26, 27, d);
         b.disc(b.lit(c(54, 72, 104), .05), x, y, 11);
-        b.disc(b.lamps() ? mix(c(244, 240, 226), c(255, 246, 206), b.e.lamp) : b.lit(c(248, 244, 232), .03), x, y, 9.4);
+        b.disc(mix(b.lit(c(248, 244, 232), .03), c(255, 246, 206), Math.min(1, b.e.lamp * 1.25)), x, y, 9.4);
         b.shine(x, y, 38, c(255, 236, 180), .5 * b.e.lamp);
         for (int i = 0; i < 12; i++) {
             double a = i * TAU / 12;
@@ -86,7 +86,7 @@ final class London extends Place {
         }
         b.poly(b.lit(slate, d), x - 13.6, B - 144, x - 8, B - 158, x + 8, B - 158, x + 13.6, B - 144);
         b.two(st, x - 8, B - 166, 16, 8.4, d);
-        for (int q = -6; q <= 2; q += 4) b.rect(b.lamps() ? alpha(c(255, 226, 150), b.e.lamp) : b.lit(c(80, 80, 90), d), x + q, B - 164.5, 3.2, 6);
+        for (int q = -6; q <= 2; q += 4) b.rect(Light.over(b.lit(c(80, 80, 90), d), alpha(c(255, 226, 150), b.e.lamp)), x + q, B - 164.5, 3.2, 6);
         b.poly(b.lit(slate, d), x - 9, B - 166, x, tip, x + 9, B - 166);
         b.poly(b.lit(dim(slate, .75), d), x, B - 166, x, tip, x + 9, B - 166);
         b.seg(b.lit(c(232, 196, 96), .05), 1.1, x, tip + 2, x, tip - 8);

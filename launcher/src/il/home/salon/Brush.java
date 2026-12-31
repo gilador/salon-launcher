@@ -208,7 +208,7 @@ final class Brush {
 
     /** A window's colour: lamplight if someone is in, otherwise the dark of the glass. */
     int glass(boolean on, int k, double d, double a) {
-        return on && lamps() ? Place.warm(e.lamp * (1 - d)) : lit(k, d, a);
+        return on ? Light.over(lit(k, d, a), Place.warm(e.lamp * (1 - d))) : lit(k, d, a);
     }
 
     void push(double x, double y, double deg, double sx, double sy) {

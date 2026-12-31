@@ -61,8 +61,8 @@ final class Paris extends Place {
             int n = (int) (w / (4.4 * sc));
             for (int a = 0; a < n; a++) {
                 for (int l = 0; l < 3; l++) {
-                    boolean on = rnd(sd + i * 31 + a * 7 + l * 3) < .55 && b.lamps();
-                    b.rect(on ? warm(b.e.lamp * (1 - d * .6)) : b.lit(c(96, 104, 122), d, .65), x + (a + .5) * w / n - .75 * sc, top + (1.8 + l * 4.4) * sc, 1.4 * sc, 2.5 * sc);
+                    int dark = b.lit(c(96, 104, 122), d, .65);
+                    b.rect(rnd(sd + i * 31 + a * 7 + l * 3) < .55 ? Light.over(dark, warm(b.e.lamp * (1 - d * .6))) : dark, x + (a + .5) * w / n - .75 * sc, top + (1.8 + l * 4.4) * sc, 1.4 * sc, 2.5 * sc);
                 }
             }
             x += w;

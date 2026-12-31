@@ -57,7 +57,7 @@ final class Alps extends Place {
         double dr = M.sin(v.t * .035);
         v.veil(250 + dr * 26, 268, 120, 13, .5);
         v.veil(430 - dr * 30, 286, 150, 14, .45);
-        int steel = v.e.lit(0xff3c4254, .2), red = v.e.lit(0xffce4236, .12), glass = v.e.lamp > .1f ? warm(v.e.lamp) : v.e.lit(0xffd2e6f0, .1);
+        int steel = v.e.lit(0xff3c4254, .2), red = v.e.lit(0xffce4236, .12), glass = Light.over(v.e.lit(0xffd2e6f0, .1), warm(v.e.lamp));
         for (int k = 0; k < 2; k++) {
             double f = .5 - .5 * M.cos((v.t / 70 + k * .5) * TAU), x = cableX(f), y = cableY(f);
             v.seg(steel, .5, x, y, x, y + 3);

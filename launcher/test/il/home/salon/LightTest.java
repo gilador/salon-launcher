@@ -24,6 +24,14 @@ final class LightTest {
         ok("darker at night", (night.lit(0xffffffff, 0) >> 16 & 255) < 140);
         eq("see-through", 0x80, noon.lit(0xffffffff, 0, .5) >>> 24);
 
+        // windows must not turn see-through while the lamps come up
+        eq("a lamp that is off changes nothing", 0xcc4a5870, Light.over(0xcc4a5870, 0x00ffc870));
+        eq("a full lamp hides the glass", 0xffffc870, Light.over(0xcc4a5870, 0xffffc870));
+        for (int a = 0; a < 256; a += 5) {
+            int k = Light.over(0xff544864, a << 24 | 0xffc870);
+            ok("solid at lamp " + a, k >>> 24 == 255 && (k >> 16 & 255) >= 0x54);
+        }
+
         Light copy = new Light();
         copy.copy(noon);
         near("a copy is no different", 0, noon.differs(copy), 0);

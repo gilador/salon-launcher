@@ -64,7 +64,7 @@ final class Jerusalem extends Place {
         b.rect(b.lit(dim(tile, 1 - .24 * b.e.side), d), x + 17, top, w - 17, h);
         b.rect(b.lit(c(244, 236, 214), d), x - w, y - 9, 2 * w, 9);
         b.rect(trim, x - w, top - 1.4, 2 * w, 2);
-        for (int k = 0; k < 9; k++) b.door(b.lamps() ? alpha(mix(c(90, 120, 150), Light.WARMTH, .8), b.e.lamp) : b.lit(c(226, 232, 226), d), x - 34.6 + k * 8.1, y - 19, 4, 8);
+        for (int k = 0; k < 9; k++) b.door(Light.over(b.lit(c(226, 232, 226), d), alpha(mix(c(90, 120, 150), Light.WARMTH, .8), b.e.lamp)), x - 34.6 + k * 8.1, y - 19, 4, 8);
         b.two(tile2, x - 22, by, 44, 12, d);
         for (int k = 0; k < 8; k++) b.rect(trim, x - 20.4 + k * 5.4, by + 2, 2.4, 7);
         for (int s = -1; s <= 1; s += 2) {

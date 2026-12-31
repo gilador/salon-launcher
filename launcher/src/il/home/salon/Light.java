@@ -61,6 +61,12 @@ final class Light {
         return M.alpha(lit(k, d), (float) a);
     }
 
+    /** Light laid over glass or stone: the lamp's alpha says how strongly it burns, and what lies under it stays solid. */
+    static int over(int under, int lamp) {
+        float l = (lamp >>> 24) / 255f, a = l + (under >>> 24) / 255f * (1 - l);
+        return a <= 0 ? 0 : M.alpha(M.mix(under, lamp, l / a), a);
+    }
+
     private static float apart(int a, int b) {
         return (Math.abs((a >> 16 & 255) - (b >> 16 & 255)) + Math.abs((a >> 8 & 255) - (b >> 8 & 255)) + Math.abs((a & 255) - (b & 255))) / 255f;
     }

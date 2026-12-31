@@ -108,7 +108,7 @@ final class Sydney extends Place {
         float lamp = v.e.lamp;
         int day = v.e.lit(0xffe6e8ec, .1);
         for (int way = -1; way <= 1; way += 2) {
-            int k = lamp > .03f ? alpha(way > 0 ? 0xfffff0ce : 0xffff5a46, lamp) : day;
+            int k = Light.over(day, alpha(way > 0 ? 0xfffff0ce : 0xffff5a46, lamp));
             for (int i = 0; i < 5; i++) {
                 double x = (v.t * 7 * way + i * 83 + (way > 0 ? 30 : 0)) % 390;
                 v.rect(k, (x < 0 ? x + 390 : x) + 20, B - 39, 2.6, 1.4);
