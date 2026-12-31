@@ -61,6 +61,22 @@ final class RulesTest {
         ok("due at 30min", Rules.due(now - h / 2, now));
         ok("due when never fetched", Rules.due(0, now));
         ok("due when the clock went back", Rules.due(now + 1, now));
+        places();
+    }
+
+    private static void places() {
+        long h = Rules.HOUR, noon = 20818L * 24 * h + 12 * h;
+        int n = 20;
+        eq("one place all through the hour", Rules.place(noon, n), Rules.place(noon + h - 1, n));
+        eq("the next one as the hour turns", (Rules.place(noon, n) + 1) % n, Rules.place(noon + h, n));
+        ok("another place at this hour tomorrow", Rules.place(noon, n) != Rules.place(noon + 24 * h, n));
+        java.util.Set<Integer> seen = new java.util.HashSet<Integer>();
+        for (int i = 0; i < n; i++) seen.add(Rules.place(noon + i * h, n));
+        eq("all of them within " + n + " hours", n, seen.size());
+        for (long t = -30 * h; t <= 0; t += h / 2) ok("in range before 1970", Rules.place(t, n) >= 0 && Rules.place(t, n) < n);
+        ok("awake after a key", Rules.keepAwake(0));
+        ok("awake just under 4h", Rules.keepAwake(4 * h - 1));
+        ok("the TV may sleep at 4h", !Rules.keepAwake(4 * h));
     }
 
     private static void codes(int want, int... codes) {

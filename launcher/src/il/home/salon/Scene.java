@@ -25,6 +25,7 @@ final class Scene {
     private final Masks masks;
     private final Plants plants;
     private final Sprites sprites;
+    private final Backdrop backdrop;
     private boolean ready;
 
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -86,6 +87,7 @@ final class Scene {
             for (int n = 1; n <= 7; n++) flyR[i * 8 + n] = M.rnd(i * 17 + n);
         }
         masks = new Masks(W, H);
+        backdrop = new Backdrop(s, masks, W, H);
         sprites = new Sprites(plants, U, UK, wing, W);
 
         line.setStyle(Paint.Style.STROKE);
@@ -172,12 +174,13 @@ final class Scene {
     /** Safe at any time, also after a build that ran out of memory half way. */
     void release() {
         ready = false;
+        backdrop.release();
         masks.release();
         sprites.release();
     }
 
     int bytes() {
-        return masks.bytes() + sprites.bytes();
+        return masks.bytes() + sprites.bytes() + backdrop.bytes();
     }
 
     void draw(Canvas c) {
@@ -278,7 +281,7 @@ final class Scene {
             sky2 = p[2];
             sky.setShader(new LinearGradient(0, 0, 0, H * .7f, new int[] {sky0, sky1, sky2}, new float[] {0, .55f, 1}, Shader.TileMode.CLAMP));
         }
-        c.drawRect(0, 0, W, masks.hillEnd[Land.FAR], sky);
+        c.drawRect(0, 0, W, masks.hillEnd[Land.MID], sky);
 
         float sa = s.night * (1 - s.grey * 1.5f);
         if (sa > 0) {
@@ -356,8 +359,11 @@ final class Scene {
 
     private void hills(Canvas c) {
         float midEnd = masks.hillEnd[Land.MID];
-        tint.setColor(s.p[3]);
-        masks.hill(c, Land.FAR, 0, midEnd, tint);
+        if (backdrop.bare()) {
+            tint.setColor(s.p[3]);
+            masks.hill(c, Land.FAR, 0, midEnd, tint);
+        }
+        backdrop.draw(c);
         if (s.rain > .02f) {
             tint.setColor(M.alpha(s.p[2], .4f * Math.min(1, s.rain * 1.6f)));
             masks.stretch(c, masks.haze, 0, H * .35f, W, H * .7f, tint);

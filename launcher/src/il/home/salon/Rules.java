@@ -48,6 +48,16 @@ final class Rules {
         return nowMs < fetchedMs || nowMs - fetchedMs >= HOUR / 2;
     }
 
+    /** A new distant place every hour of the local clock; count must not divide 24, so each day differs from the last. */
+    static int place(long localMs, int count) {
+        return (int) Math.floorMod(Math.floorDiv(localMs, HOUR), (long) count);
+    }
+
+    /** The view replaces the screensaver, but not for ever: long after the last key, the TV may do as it likes. */
+    static boolean keepAwake(long sinceKeyMs) {
+        return sinceKeyMs < 4 * HOUR;
+    }
+
     /** The first failures are usually Wi-Fi still waking up, so those are tried again at the next minute. */
     static long retryAfter(int failures) {
         return failures < 4 ? 0 : 5 * 60000L;

@@ -48,6 +48,7 @@ final class SceneView extends View implements Choreographer.FrameCallback {
     // set only by the test extras of a debug build
     private float fixedHour = -1;
     private Weather.Reading fixed;
+    private int fixedPlace = -1;
 
     /** When stillness began, and when to try again for a scene that did not fit in memory. */
     private long stillSince, sceneRetry;
@@ -72,9 +73,10 @@ final class SceneView extends View implements Choreographer.FrameCallback {
         nextClock = 0;
     }
 
-    /** hour below 0 follows the real clock; r null follows the real weather. */
-    void fix(float hour, Weather.Reading r) {
+    /** hour or place below 0 follows the real clock; r null follows the real weather. */
+    void fix(float hour, Weather.Reading r, int place) {
         fixedHour = hour;
+        fixedPlace = place;
         fixed = r;
         shownMinute = -1;
         nextClock = 0;
@@ -308,6 +310,7 @@ final class SceneView extends View implements Choreographer.FrameCallback {
         int condition = r == null ? World.CLEAR : Rules.condition(r.code, r.wind);
         float temp = r == null ? Float.NaN : r.temp, rise = r == null ? World.RISE : r.rise, set = r == null ? World.SET : r.set;
         world.hourTarget = h;
+        world.place = fixedPlace >= 0 ? fixedPlace : Rules.place(local, Places.N);
         world.set(condition, Rules.family(condition, temp, h, rise, set), temp, rise, set);
 
         // an old temperature is not shown, but the scene goes on with the last one known
