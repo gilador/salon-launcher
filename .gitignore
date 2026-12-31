@@ -4,3 +4,7 @@ build/
 *.keystore
 # the early performance test, replaced by launcher/
 tv-spike/
+# notes for coding assistants, which may describe a home network
+CLAUDE.md
+CLAUDE.local.md
+.claude/
