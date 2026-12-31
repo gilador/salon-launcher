@@ -1,0 +1,6 @@
+.DS_Store
+build/
+# signs the app; without this exact file an installed copy cannot be updated. Keep a backup outside git
+*.keystore
+# the early performance test, replaced by launcher/
+tv-spike/

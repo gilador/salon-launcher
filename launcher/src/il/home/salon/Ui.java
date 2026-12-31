@@ -1,0 +1,227 @@
+package il.home.salon;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** What has focus, which panel is open, and what each key does. No Android and no drawing, so all of it is tested. */
+final class Ui {
+    static final int LEFT = 0, RIGHT = 1, UP = 2, DOWN = 3;
+    /** Top menu, right to left. */
+    static final int MENU_APPS = 0, MENU_HDMI = 1, MENU_SETTINGS = 2, MENU = 3;
+    static final int NONE = 0, APPS = 1, HDMI = 2, SETTINGS = 3, CITIES = 4;
+    static final int APP_COLS = 5, CITY_COLS = 3;
+    static final int SET_TV = 0, SET_CITY = 1, SETTINGS_LINES = 2;
+    /** What the small menu of an app can offer. */
+    static final int MOVE = 0, REMOVE = 1, ADD = 2;
+
+    interface Host {
+        void launch(String pkg);
+        void openInput(int index);
+        void openTvSettings();
+        void cityChosen(int index);
+        void rowChanged();
+        void panelOpened(int panel);
+        void notice(String text);
+    }
+
+    final RowStore store;
+    private final Host host;
+    /** Installed apps in grid order, and the ones in the row. */
+    final ArrayList<String> apps = new ArrayList<String>(), row = new ArrayList<String>();
+    boolean loaded;
+    int inputs, city;
+
+    boolean onMenu, moving;
+    int rowAt, menuAt;
+    int panel, at;
+    /** The app whose small menu is open, or null. */
+    String target;
+    int targetAt, actionCount;
+    final int[] actions = new int[2];
+    /** OK went down here and has not been used up. */
+    private boolean armed;
+
+    Ui(RowStore store, Host host) {
+        this.store = store;
+        this.host = host;
+    }
+
+    // ---- keys
+
+    void okDown(boolean repeat) {
+        if (!repeat) armed = true;
+        else if (armed && held()) armed = false;
+    }
+
+    /** True when a long press did something; otherwise its release counts as an ordinary press. */
+    private boolean held() {
+        if (moving || target != null) return false;
+        String pkg = panel == APPS ? item(apps, at) : panel == NONE && !onMenu ? item(row, rowAt) : null;
+        if (pkg == null) return false;
+        actionCount = 0;
+        if (panel == NONE) actions[actionCount++] = MOVE;
+        actions[actionCount++] = store.has(pkg) ? REMOVE : ADD;
+        target = pkg;
+        targetAt = 0;
+        return true;
+    }
+
+    void okUp(boolean cancelled) {
+        boolean press = armed && !cancelled;
+        armed = false;
+        if (press) press();
+    }
+
+    /** Forget a key that is down: its release may go to another app, or never come. */
+    void disarm() {
+        armed = false;
+    }
+
+    private void press() {
+        if (moving) {
+            moving = false;
+        } else if (target != null) {
+            act(target, actions[targetAt]);
+        } else if (panel == NONE) {
+            if (onMenu) open(menuAt == MENU_APPS ? APPS : menuAt == MENU_HDMI ? HDMI : SETTINGS, 0);
+            else if (item(row, rowAt) != null) host.launch(row.get(rowAt));
+        } else if (panel == APPS) {
+            if (item(apps, at) != null) host.launch(apps.get(at));
+        } else if (panel == HDMI) {
+            host.openInput(at);
+        } else if (panel == SETTINGS) {
+            if (at == SET_TV) host.openTvSettings();
+            else open(CITIES, city);
+        } else {
+            city = at;
+            host.cityChosen(at);
+            open(SETTINGS, SET_CITY);
+        }
+    }
+
+    private void act(String pkg, int action) {
+        target = null;
+        if (action == MOVE) {
+            moving = true;
+            return;
+        }
+        if (action == ADD && !store.add(pkg, apps)) {
+            host.notice("השורה מלאה");
+            return;
+        }
+        if (action == REMOVE) store.remove(pkg);
+        refreshRow();
+        host.rowChanged();
+    }
+
+    private void open(int p, int focus) {
+        panel = p;
+        at = focus;
+        host.panelOpened(p);
+    }
+
+    /** Closes one thing. On the main screen there is nothing to close, and nothing happens. */
+    void back() {
+        armed = false;
+        if (moving) {
+            moving = false;
+        } else if (target != null) {
+            target = null;
+        } else if (panel == CITIES) {
+            panel = SETTINGS;
+            at = SET_CITY;
+        } else {
+            panel = NONE;
+        }
+    }
+
+    /** Back to the plain main screen. */
+    void home() {
+        armed = moving = false;
+        target = null;
+        panel = NONE;
+    }
+
+    void go(int key) {
+        armed = false;
+        int along = key == LEFT ? 1 : key == RIGHT ? -1 : 0; // everything runs right to left
+        if (moving) {
+            if (along == 0 || !store.move(row.get(rowAt), along, apps)) return;
+            store.visible(apps, row);
+            rowAt += along;
+            host.rowChanged();
+        } else if (target != null) {
+            if (along == 0) targetAt = clamp(targetAt + (key == DOWN ? 1 : -1), actionCount);
+        } else if (panel != NONE) {
+            goInPanel(key, along);
+        } else if (along != 0) {
+            if (onMenu) menuAt = clamp(menuAt + along, MENU);
+            else rowAt = clamp(rowAt + along, row.size());
+        } else {
+            onMenu = key == UP || row.isEmpty();
+        }
+    }
+
+    private void goInPanel(int key, int along) {
+        int n = count(), cols = columns(), to = at;
+        if (along != 0) {
+            if (at / cols == (at + along + cols) / cols - 1) to = at + along; // stays on its line
+        } else if (key == UP) {
+            to = at - cols;
+        } else if (at / cols < (n - 1) / cols) {
+            to = Math.min(at + cols, n - 1); // a short last line
+        }
+        if (to >= 0 && to < n) at = to;
+    }
+
+    int columns() {
+        return panel == APPS ? APP_COLS : panel == CITIES ? CITY_COLS : 1;
+    }
+
+    int count() {
+        // with no HDMI input found, one line leads to the TV's own sources
+        return panel == APPS ? apps.size() : panel == CITIES ? Cities.NAMES.length : panel == SETTINGS ? SETTINGS_LINES : Math.max(1, inputs);
+    }
+
+    // ---- the world changes underneath
+
+    /** Installed packages in grid order. Focus stays on the same app when it can, and on something real when it cannot. */
+    void setInstalled(List<String> sorted) {
+        String was = panel == APPS ? item(apps, at) : null;
+        apps.clear();
+        apps.addAll(sorted);
+        loaded = true;
+        if (panel == APPS) at = keep(apps, was, at);
+        if (target != null && !apps.contains(target)) target = null;
+        refreshRow();
+    }
+
+    void setInputs(int n) {
+        inputs = n;
+        if (panel == HDMI) at = clamp(at, count());
+    }
+
+    private void refreshRow() {
+        String was = item(row, rowAt);
+        store.visible(apps, row);
+        rowAt = keep(row, was, rowAt);
+        if (moving && !row.contains(was)) moving = false;
+        if (row.isEmpty()) {
+            onMenu = true;
+            moving = false;
+        }
+    }
+
+    private static String item(List<String> l, int i) {
+        return i < l.size() ? l.get(i) : null;
+    }
+
+    private static int keep(List<String> l, String was, int i) {
+        int now = was == null ? -1 : l.indexOf(was);
+        return now >= 0 ? now : clamp(i, l.size());
+    }
+
+    private static int clamp(int i, int n) {
+        return Math.max(0, Math.min(n - 1, i));
+    }
+}
