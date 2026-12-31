@@ -4,9 +4,9 @@
 
 A home screen for Android TV: a cabin on a hill that changes with the hour and the weather, with a different place in the world behind it every hour. No ads, no background services, and one permission: internet, for the weather.
 
-![The home screen, drawn with made-up apps](launcher-on-tv.png)
+![The home screen, translated and drawn with made-up apps](launcher-on-tv-en.png)
 
-The pictures here were drawn by the app's own code with made-up apps. On a TV, the tiles show the banners of the apps you have installed.
+This picture was drawn by the app's own code, with made-up apps and its Hebrew words translated. On a TV, the text is in Hebrew ([see it](launcher-on-tv.png)) and the tiles show the banners of the apps you have installed.
 
 ## Before you start
 This was made for one living room, so it has limits:

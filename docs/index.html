@@ -21,7 +21,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
 .ui{position:absolute;inset:0;direction:rtl;font-size:1.7cqw;line-height:1.3;text-shadow:0 0 1cqw #0006}
 .ui time{position:absolute;top:8cqw;right:5cqw;font-size:12cqw;font-weight:200;line-height:1;direction:ltr;font-variant-numeric:tabular-nums}
 #d{position:absolute;top:21.4cqw;right:5.6cqw;font-size:2.2cqw}
-#t{position:absolute;top:26cqw;right:5.6cqw;font-size:2.6cqw;display:flex;gap:1cqw}
+#t{position:absolute;top:26cqw;right:5.6cqw;font-size:2.6cqw;display:flex;gap:1cqw;direction:ltr}
 .m{position:absolute;top:3.4cqw;left:5cqw;display:flex;gap:3cqw}
 .r{position:absolute;bottom:4.5cqw;right:5cqw;left:5cqw;display:grid;grid-template-columns:repeat(6,1fr);gap:1.6cqw;text-shadow:none}
 .r span{aspect-ratio:16/9;border-radius:.8cqw;display:grid;place-items:center;font-weight:700}
@@ -48,9 +48,9 @@ footer{margin-top:36px;border-top:1px solid #3a3f45;padding-top:20px;font-size:1
 <header><div><h1>A different view every hour</h1>
 <p>A home screen for Android TV. Behind the cabin is another place in the world, and it changes on the hour. Pick a place, drag the hour, change the weather.</p></div>
 <a class="gh" href="https://github.com/gilador/salon-launcher"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub</a></header>
-<div id="tv"><canvas width="1280" height="720" role="img" aria-label="The launcher home screen with a distant place behind the cabin"></canvas><div class="ui"><div class="m"><span>כל האפליקציות</span><span>HDMI</span><span>הגדרות</span></div>
+<div id="tv"><canvas width="1280" height="720" role="img" aria-label="The launcher home screen with a distant place behind the cabin"></canvas><div class="ui"><div class="m"><span>All apps</span><span>HDMI</span><span>Settings</span></div>
 <time></time><div id="d"></div><div id="t"></div>
-<div class="r"><span style="background:#b3261e">סרטים</span><span style="background:#7c0f16">מוזיקה</span><span style="background:#5a2a86">חדשות</span><span style="background:#b4481c">ילדים</span><span style="background:#173a7a">ספורט</span><span style="background:#1c7a43">תמונות</span></div></div></div>
+<div class="r"><span style="background:#b3261e">Movies</span><span style="background:#7c0f16">Music</span><span style="background:#5a2a86">News</span><span style="background:#b4481c">Kids</span><span style="background:#173a7a">Sports</span><span style="background:#1c7a43">Photos</span></div></div></div>
 <div class="keys" id="pl" role="group" aria-label="Place"></div>
 <div class="c"><label for="h">Hour<input id="h" type="range" min="0" max="23.98" step=".02" value="16.3"></label><div class="keys" id="w" role="group" aria-label="Weather"></div><button id="p" aria-pressed="false">Play a day, new place each hour</button></div>
 <p>The time and weather are your living room’s, not the place’s. When it rains at home, it rains in Paris.</p>
@@ -59,7 +59,7 @@ footer{margin-top:36px;border-top:1px solid #3a3f45;padding-top:20px;font-size:1
 <div id="g"></div>
 <h2>What changes in each place</h2>
 <table><thead><tr><th>Place</th><th>Flag</th><th>By day</th><th>After dark</th><th>What moves</th></tr></thead><tbody id="l"></tbody></table>
-<footer><p>The code is <a href="https://github.com/gilador/salon-launcher">on GitHub</a>. The apps on this screen are made up.</p>
+<footer><p>The code is <a href="https://github.com/gilador/salon-launcher">on GitHub</a>. The apps on this screen are made up, and its words are translated: the launcher itself is in Hebrew.</p>
 <p>Visits are counted with PostHog, without cookies or anything saved in your browser. It gets this page’s address, the site you came from, your language, screen size and browser type. If your browser asks not to be tracked, nothing is sent.</p></footer>
 </main><script>
 
@@ -75,10 +75,10 @@ const rgb=s=>[0,2,4].map(i=>parseInt(s.substr(i,2),16)),mix=(a,b,t)=>a.map((v,i)
 const cl=x=>Math.max(0,Math.min(1,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},lum=c=>(c[0]*.3+c[1]*.6+c[2]*.1)/255
 const rnd=n=>{const x=Math.sin(n*127.1)*43758.5;return x-Math.floor(x)}
 // grey: how much weather mutes the sky, clouds: how many of 34, wind drives every moving element
-const WX={clear:{name:'בהיר',temp:17,grey:0,tint:rgb('808080'),clouds:5,dark:0,rain:0,wind:.45,storm:0},
-cloudy:{name:'מעונן',temp:14,grey:.4,tint:rgb('7d8794'),clouds:25,dark:.12,rain:0,wind:.8,storm:0},
-rain:{name:'גשום',temp:11,grey:.66,tint:rgb('56626f'),clouds:29,dark:.6,rain:.4,wind:1.25,storm:0},
-storm:{name:'סוער',temp:9,grey:.84,tint:rgb('38424f'),clouds:34,dark:.92,rain:1,wind:3,storm:1}}
+const WX={clear:{name:'Clear',temp:17,grey:0,tint:rgb('808080'),clouds:5,dark:0,rain:0,wind:.45,storm:0},
+cloudy:{name:'Cloudy',temp:14,grey:.4,tint:rgb('7d8794'),clouds:25,dark:.12,rain:0,wind:.8,storm:0},
+rain:{name:'Rain',temp:11,grey:.66,tint:rgb('56626f'),clouds:29,dark:.6,rain:.4,wind:1.25,storm:0},
+storm:{name:'Storm',temp:9,grey:.84,tint:rgb('38424f'),clouds:34,dark:.92,rain:1,wind:3,storm:1}}
 const NUM=['grey','clouds','dark','rain','wind','storm']
 const state=(k,h)=>({...WX[k],...home(k,h),t:40,air:40,drift:40,ca:Array.from({length:34},(_,i)=>i<WX[k].clouds?1:0)})
 function step(S,k,dt,h){const T=home(k,h),eh=1-Math.exp(-dt/1.3);for(const n of['out','play','light','smoke'])S[n]+=(T[n]-S[n])*eh;S.late=T.late;const b=WX[k],e=1-Math.exp(-dt/2.6);for(const n of NUM)S[n]+=(b[n]-S[n])*e;S.tint=mix(S.tint,b.tint,e);S.ca=S.ca.map((a,i)=>{const go=i<b.clouds?i<S.clouds+1:i>=S.clouds-1;return go?cl(a+(i<b.clouds?1:-1)*dt/(4+2.5*rnd(i+77))):a});S.t+=dt;S.air+=dt*(.55+S.wind*.6);S.drift+=dt*(.5+S.wind)}
@@ -744,7 +744,7 @@ function loop(n){requestAnimationFrame(loop);const dt=Math.min((n-last)/1000,.1)
  step(S,w,slow.matches?0:dt,+H.value);S.fade=slow.matches?1:Math.min(1,S.fade+dt/2.5)
  if(play){const was=hour;hour=(hour+dt*.2)%23.98;H.value=hour;if(Math.floor(hour)!=Math.floor(was))go(tour[(tour.indexOf(place)+1)%tour.length]);ui()}frame()}
 let hour=0
-$('#d').textContent=new Intl.DateTimeFormat('he-IL',{weekday:'long',day:'numeric',month:'long'}).format(new Date())
+$('#d').textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',day:'numeric',month:'long'}).format(new Date())
 ui();frame();if(!q.has('still'))requestAnimationFrame(loop)
 }
 </script>
