@@ -15,6 +15,8 @@ final class Overlay {
     private static final String[] DAYS = {"ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"};
     private static final String[] MONTHS = {"ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"};
 
+    private static final String SOURCE = "Open-Meteo.com";
+
     private final Ui ui;
     private final List<App> row;
     private final Look look;
@@ -38,7 +40,7 @@ final class Overlay {
         ring = look.new Ring();
         text.setColor(0xffffffff);
         text.setShadowLayer(.8f * q, 0, 0, 0x66000000);
-        infoBox = new RectF((int) (55 * q), (int) (6.5f * q), (int) (97 * q), (int) (31 * q));
+        infoBox = new RectF((int) (55 * q), (int) (6.5f * q), (int) (97 * q), (int) (33 * q));
         menuBox = new RectF((int) (3 * q), (int) (2 * q), (int) (36 * q), (int) (7 * q));
         menuType();
         float x = 5 * q;
@@ -148,6 +150,11 @@ final class Overlay {
         }
         text.setTypeface(Typeface.SANS_SERIF);
         c.drawText(condition, 94.4f * q - used, base, text);
+        if (temp.isEmpty() && condition.isEmpty()) return;
+        text.setTextSize(1.1f * q);
+        text.setAlpha(170);
+        c.drawText(SOURCE, 94.4f * q, 30 * q - text.ascent(), text); // their licence asks for this beside the weather
+        text.setAlpha(255);
     }
 
     void release() {
