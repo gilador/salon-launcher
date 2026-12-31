@@ -24,6 +24,8 @@ final class Masks {
     private Bitmap clouds;
     /** Straight-line falloff from the centre; the dark oval behind the clock; its fade along the top edge. */
     Bitmap cone, scrim, topFade, haze, moon, trail;
+    /** A lamp's glow: bright in the middle, long tail. */
+    Bitmap shine;
     /** Opaque white, immutable: the texture under every ribbon mesh. */
     Bitmap white;
     final RectF trailBox = new RectF();
@@ -82,12 +84,15 @@ final class Masks {
         int n = 128;
         cone = make(n, n);
         scrim = make(n, n);
+        shine = make(n, n);
+        Canvas gc = new Canvas(shine);
         Canvas cc = new Canvas(cone), sc = new Canvas(scrim);
         Paint dot = new Paint();
         for (int y = 0; y < n; y++) {
             for (int x = 0; x < n; x++) {
                 float d = (float) Math.hypot(x + .5f - n / 2f, y + .5f - n / 2f) / (n / 2f - 1);
                 put(cc, dot, x, y, 1 - d);
+                put(gc, dot, x, y, d < .4f ? 1 - .65f * d / .4f : .35f * (1 - d) / .6f);
                 put(sc, dot, x, y, d < .5f ? .36f - .32f * d : .2f - .4f * (d - .5f));
             }
         }
@@ -171,12 +176,12 @@ final class Masks {
     }
 
     private Bitmap[] list() {
-        return new Bitmap[] {hills[0], hills[1], hills[2], clouds, cone, scrim, topFade, haze, moon, trail, white};
+        return new Bitmap[] {hills[0], hills[1], hills[2], clouds, cone, scrim, topFade, haze, moon, trail, white, shine};
     }
 
     void release() {
         for (Bitmap b : list()) if (b != null) b.recycle();
         hills[0] = hills[1] = hills[2] = null;
-        clouds = cone = scrim = topFade = haze = moon = trail = white = null;
+        clouds = cone = scrim = topFade = haze = moon = trail = white = shine = null;
     }
 }

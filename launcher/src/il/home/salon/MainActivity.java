@@ -8,11 +8,13 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
+import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
 
 import java.util.ArrayList;
@@ -32,7 +34,8 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
     private final List<App> row = new ArrayList<App>(), grid = new ArrayList<App>();
     private List<Ports.Port> ports = new ArrayList<Ports.Port>();
     private String described = "";
-    private boolean justStarted;
+    private boolean justStarted, awake;
+    private long lastKey;
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
@@ -90,6 +93,7 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
         apps.start(row);
         justStarted = true;
         weather.start();
+        touched();
         view.setStarted(true);
     }
 
@@ -132,7 +136,27 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
         apps.reload();
     }
 
+    // ---- the screensaver stays away while the view is in use
+
+    private void touched() {
+        lastKey = SystemClock.elapsedRealtime();
+        stayAwake();
+    }
+
+    private void stayAwake() {
+        boolean on = Rules.keepAwake(SystemClock.elapsedRealtime() - lastKey);
+        if (on == awake) return;
+        awake = on;
+        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
     // ---- keys
+
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (view != null) touched();
+        return super.dispatchKeyEvent(e);
+    }
 
     private static boolean isOk(int code) {
         return code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER || code == KeyEvent.KEYCODE_BUTTON_A;
@@ -252,6 +276,7 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
 
     @Override public void minute() {
         weather.check();
+        stayAwake();
     }
 
     @Override public void weatherChanged() {
@@ -282,7 +307,7 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
         if (reader.isEnabled()) view.announceForAccessibility(s);
     }
 
-    // ---- test extras, in a debug build only: weather (clear, cloudy, rain, storm), hour, temp
+    // ---- test extras, in a debug build only: weather (clear, cloudy, rain, storm), hour, temp, place (alps, giza, ...)
 
     private void extras(Intent intent) {
         if (intent.hasExtra("crash")) {
@@ -304,7 +329,7 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
             r.rise = real == null ? World.RISE : real.rise;
             r.set = real == null ? World.SET : real.set;
         }
-        view.fix(hour >= 24 ? hour % 24 : hour, r);
+        view.fix(hour >= 24 ? hour % 24 : hour, r, Places.find(intent.getStringExtra("place")));
     }
 
     /** Accepts --ef, --ei or --es, so a mistyped flag does not silently give the default. */

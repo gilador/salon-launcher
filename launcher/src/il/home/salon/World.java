@@ -32,6 +32,8 @@ final class World {
     private static final float[] MUTE = {1, 1, .9f, .75f, .5f, .35f};
 
     int weather;
+    /** Which of the distant places is behind the hills. */
+    int place;
     private Rules.Family family = Rules.Family.INSIDE;
     private float temp = Float.NaN;
     private float rise = RISE, set = SET, riseTo = RISE, setTo = SET;

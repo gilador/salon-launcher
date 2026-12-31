@@ -42,6 +42,7 @@ final class All {
     public static void main(String[] args) {
         run("Rules", RulesTest::run);
         run("World", WorldTest::run);
+        run("Light", LightTest::run);
         run("Weather", WeatherTest::run);
         run("RowStore", RowStoreTest::run);
         run("Ports", PortsTest::run);

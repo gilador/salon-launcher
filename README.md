@@ -2,7 +2,7 @@
 
 *[עברית](README.he.md)*
 
-A home screen for Android TV: a cabin on a hill that changes with the hour and the weather. No ads, no background services, and one permission: internet, for the weather.
+A home screen for Android TV: a cabin on a hill that changes with the hour and the weather, with a different place in the world behind it every hour. No ads, no background services, and one permission: internet, for the weather.
 
 ![The home screen, drawn with made-up apps](launcher-on-tv.png)
 
