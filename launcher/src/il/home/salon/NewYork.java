@@ -5,7 +5,7 @@ final class NewYork extends Place {
     private static final double B = 338;
 
     NewYork() {
-        super("newyork", Cloths.US, 474, 272, 17, box(-2, -13, 36, 3));
+        super("newyork", Cloths.US, 474, 272, 17, box(-2, -13, 36, 3), box(-4, -12, 4, 1), box(-3, -8, 3, 1));
     }
 
     private static void tower(Brush b, double x, double w, double h, int k, double d, int sd) {
@@ -59,7 +59,7 @@ final class NewYork extends Place {
 
     private static void liberty(Brush b) {
         boolean left = b.e.side > .5;
-        int sun = patina(b, 1), shade = patina(b, .76), fold = patina(b, .6), gold = b.lit(c(248, 196, 84), 0);
+        int sun = patina(b, 1), shade = patina(b, .76), fold = patina(b, .6);
         b.push(LX, LY, 0, LS, LS);
         b.shine(0, -22, 58, c(196, 236, 214), .34 * b.e.lamp);
         // the island, its trees and the old star fort
@@ -106,7 +106,6 @@ final class NewYork extends Place {
         // the torch
         b.seg(shade, 1.6, -10.6, -53.6, -11, -58);
         b.poly(sun, -14, -60, -8, -60, -9.2, -57.6, -12.8, -57.6);
-        b.begin().move(-13, -60).quad(-14.2, -63.6, -10.8, -67.6).quad(-7.8, -63.6, -9, -60).close().fill(mix(gold, c(255, 226, 150), b.e.lamp));
         b.pop();
     }
 
@@ -154,6 +153,13 @@ final class NewYork extends Place {
     }
 
     @Override void part(Brush b, int n) {
+        if (n > 0) {
+            // the torch's flame and its bright heart, standing on the origin
+            double w = n == 1 ? 2.9 : 1.6, h = n == 1 ? 10.6 : 6.4;
+            int day = n == 1 ? c(250, 176, 62) : c(255, 232, 150), night = n == 1 ? c(255, 190, 84) : c(255, 246, 206);
+            b.begin().move(0, .5).cubic(-w * 1.1, .3, -w * 1.15, -h * .42, -w * .1, -h).cubic(w * .1, -h * .7, w * 1.5, -h * .3, 0, .5).close().fill(mix(b.lit(day, 0), night, b.e.lamp));
+            return;
+        }
         b.rect(b.lit(c(232, 128, 48), .08), 0, -5, 34, 5);
         b.rect(b.lit(c(240, 152, 70), .08), 3, -9, 28, 4.4);
         b.rect(b.lit(c(232, 128, 48), .08), 8, -12, 18, 3);
@@ -167,6 +173,19 @@ final class NewYork extends Place {
         v.shine(x, y, 9, 0xffff463c, .6 * a);
     }
 
+    /** It leans, stretches and throws a spark; the waves never line up, so it never looks like a loop. */
+    private static void flame(Live v, double x, double y) {
+        double a = M.sin(v.t * 5.3), b = M.sin(v.t * 8.9 + 1), c = M.sin(v.t * 2.1 + 2);
+        double tall = 1 + .13 * a + .09 * b, lean = 7 * c + 5 * M.sin(v.t * 6.7);
+        v.shine(x, y - 5, 16 + a + b, 0xffffd68c, (.16 + .5 * v.e.lamp) * (.86 + .1 * a + .06 * b));
+        v.part(1, x, y, lean, 1.04 - .1 * a, tall, 1);
+        v.part(2, x, y, lean * .6 - 3 * b, 1 + .1 * b, 1 + .16 * M.sin(v.t * 7.3 + 3), 1);
+        for (int i = 0; i < 2; i++) {
+            double f = (v.t * .55 + i * .5) % 1;
+            v.disc(alpha(0xffffc264, (1 - f) * .8), x + 2.6 * M.sin(f * 5 + i * 3 + c), y - 9 - 9 * f, .55);
+        }
+    }
+
     @Override void live(Live v) {
         // nothing glints on the island
         v.glints(B, 0, LX - 46);
@@ -174,10 +193,10 @@ final class NewYork extends Place {
         v.glitter(B, 20, LX - 46, 22, Light.WARMTH);
         v.glitter(B, LX + 47, 580, 48, Light.WARMTH);
         v.flush();
-        v.shine(LX - 11 * LS, LY - 63 * LS, 15, 0xffffd68c, v.e.lamp * (.62 + .1 * M.sin(v.t * 1.9) + .06 * M.sin(v.t * 4.3)));
         mast(v, 122, B - 184, 0);
         mast(v, 334, B - 190, 1.7);
         mast(v, 262, B - 143, 3);
+        flame(v, LX - 11 * LS, LY - 60 * LS);
         v.part(0, v.t * 2.2 % 700 - 60, B + 13);
     }
 }
