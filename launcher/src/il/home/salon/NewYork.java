@@ -1,6 +1,6 @@
 package il.home.salon;
 
-/** Manhattan across the river. Moving: an orange ferry, light on the water, red lamps on the masts. */
+/** Manhattan across the river, with the Statue of Liberty on its island. Moving: the torch, an orange ferry, light on the water, red lamps on the masts. */
 final class NewYork extends Place {
     private static final double B = 338;
 
@@ -39,7 +39,75 @@ final class NewYork extends Place {
         chrysler(b);
         empireState(b);
         b.sea(B, c(84, 124, 156), .24);
+        liberty(b);
         b.pole(474, 272, 17, B + 3);
+    }
+
+    /** Where the statue stands: its feet, and how much larger than its own units it is drawn. */
+    private static final double LX = 196, LY = 305, LS = 1.13;
+
+    /** Copper gone green. Floodlights keep it bright after dark. */
+    private static int patina(Brush b, double f) {
+        int k = dim(c(132, 192, 170), f);
+        return mix(b.lit(k, .04), k, .78 * b.e.lamp);
+    }
+
+    private static int granite(Brush b, double f) {
+        int k = dim(c(206, 188, 160), f);
+        return mix(b.lit(k, .08), k, .34 * b.e.lamp);
+    }
+
+    private static void liberty(Brush b) {
+        boolean left = b.e.side > .5;
+        int sun = patina(b, 1), shade = patina(b, .76), fold = patina(b, .6), gold = b.lit(c(248, 196, 84), 0);
+        b.push(LX, LY, 0, LS, LS);
+        b.shine(0, -22, 58, c(196, 236, 214), .34 * b.e.lamp);
+        // the island, its trees and the old star fort
+        b.begin().move(-38, 37.5).quad(-34, 32, -22, 31.5).line(24, 31.5).quad(36, 32, 40, 37.5).close().fill(b.lit(c(96, 136, 88), .12));
+        for (int i = 0; i < 12; i++) {
+            double x = i < 6 ? -34 + i * 2.8 : 20 + (i - 6) * 2.9;
+            b.disc(b.lit(dim(c(84, 128, 82), .8 + .3 * rnd(i + 9)), .12), x, 31 - rnd(i + 4) * 1.5, 2.6, 2.4 + rnd(i + 2));
+        }
+        b.poly(granite(b, .74), -21, 36.5, -18.5, 28.5, 18.5, 28.5, 21, 36.5);
+        b.poly(granite(b, .88), -7, 36.5, -5, 28.5, 5, 28.5, 7, 36.5);
+        b.rect(b.lit(c(150, 146, 140), .12), -38.5, 36.5, 79, 1.6);
+        // the pedestal
+        b.poly(granite(b, .94), -12, 29, -11, 24.5, 11, 24.5, 12, 29);
+        b.poly(granite(b, 1), -9.8, 25, -8, 2, 8, 2, 9.8, 25);
+        b.poly(granite(b, .78), left ? 3 : -9.8, 25, left ? 3 : -8, 2, left ? 8 : -3, 2, left ? 9.8 : -3, 25);
+        b.rect(granite(b, 1.08), -9.6, 0, 19.2, 2.4);
+        b.rect(granite(b, 1.04), -9.6, 15.6, 19.2, 1.2);
+        for (int i = -1; i <= 1; i++) b.rect(b.glass(true, c(96, 84, 78), .1, 1), i * 4 - 1.1, 6, 2.2, 7.6);
+        // the arm with the torch, behind the shoulder
+        b.poly(left ? sun : shade, -2.6, -39.6, -9.4, -54.4, -11.9, -53.6, -7.6, -33.6, -3, -32);
+        // the robe
+        b.begin().move(-9.4, 0).cubic(-9, -14, -7.4, -22, -6.8, -30).line(-6.4, -37).quad(-4, -40.4, 0, -40.8).quad(4.6, -40.4, 6.4, -37).cubic(7.4, -28, 8.8, -14, 9.6, 0).close().fill(sun);
+        if (left) b.begin().move(2.4, 0).cubic(3.4, -14, 1.4, -26, 1.6, -40.6).quad(5, -40, 6.4, -37).cubic(7.4, -28, 8.8, -14, 9.6, 0).close().fill(shade);
+        else b.begin().move(-2.4, 0).cubic(-3, -14, -1.8, -26, -1.8, -40.6).quad(-5, -39.6, -6.4, -37).line(-6.8, -30).cubic(-7.4, -22, -9, -14, -9.4, 0).close().fill(shade);
+        b.seg(fold, .7, -5.8, -36, 6.2, -23);
+        b.seg(fold, .7, -6.4, -30, 6.8, -18.5);
+        b.seg(fold, .6, -5.4, -24, -6.6, -1);
+        b.seg(fold, .6, -1.6, -22.5, -2.4, -1);
+        b.seg(fold, .6, 2.4, -19, 2.2, -1);
+        b.seg(fold, .6, 5.6, -16, 6.4, -1);
+        // the tablet on the other arm
+        b.poly(patina(b, .9), 6.6, -36.6, 12, -34.8, 9.8, -23.8, 4.6, -25.6);
+        b.seg(fold, .5, 6.6, -36.6, 4.6, -25.6, 9.8, -23.8);
+        b.seg(sun, 2.4, 6, -35.4, 5.6, -28.6, 8.4, -26.6);
+        // head and crown
+        b.rect(shade, -1.7, -42.6, 3.4, 3.4);
+        b.disc(patina(b, .7), 0, -45.2, 3.5, 3.9);
+        b.disc(sun, 0, -44.8, 2.7, 3.5);
+        for (int i = 0; i < 7; i++) {
+            double a = PI * (1.1 + .8 * i / 6), p = cos(a), q = sin(a);
+            b.poly(sun, p * 3.2 - q * .7, -47 + q * 2.6 + p * .7, p * 8.8, -47 + q * 8.2, p * 3.2 + q * .7, -47 + q * 2.6 - p * .7);
+        }
+        b.cap(patina(b, .88), 0, -46.4, 4, 3);
+        // the torch
+        b.seg(shade, 1.6, -10.6, -53.6, -11, -58);
+        b.poly(sun, -14, -60, -8, -60, -9.2, -57.6, -12.8, -57.6);
+        b.begin().move(-13, -60).quad(-14.2, -63.6, -10.8, -67.6).quad(-7.8, -63.6, -9, -60).close().fill(mix(gold, c(255, 226, 150), b.e.lamp));
+        b.pop();
     }
 
     private static void worldTrade(Brush b) {
@@ -100,9 +168,13 @@ final class NewYork extends Place {
     }
 
     @Override void live(Live v) {
-        v.glints(B, 0, 1000);
-        v.glitter(B, 20, 580, 70, Light.WARMTH);
+        // nothing glints on the island
+        v.glints(B, 0, LX - 46);
+        v.glints(B, LX + 47, 1000);
+        v.glitter(B, 20, LX - 46, 22, Light.WARMTH);
+        v.glitter(B, LX + 47, 580, 48, Light.WARMTH);
         v.flush();
+        v.shine(LX - 11 * LS, LY - 63 * LS, 15, 0xffffd68c, v.e.lamp * (.62 + .1 * M.sin(v.t * 1.9) + .06 * M.sin(v.t * 4.3)));
         mast(v, 122, B - 184, 0);
         mast(v, 334, B - 190, 1.7);
         mast(v, 262, B - 143, 3);

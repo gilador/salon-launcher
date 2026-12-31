@@ -447,6 +447,27 @@ function newyork(){const {c,S,lamp}=E,B=338
  for(const [x,y,o] of [[122,B-184,0],[334,B-190,1.7],[262,B-143,3]]){const a=E.lamp*Math.pow(.5+.5*Math.sin(S.t*1.5+o),3);disc(css([255,70,60],a),x,y,1.4);shine(x,y,9,[255,70,60],.6*a)}
  // the river, with the towers' light in it
  sea(B,[84,124,156],.24);if(lamp>.03)for(let i=0;i<70;i++){const x=20+rnd(i+61)*560,f=rnd(i+62);rect(css(WARMTH,lamp*.3*(.6+.4*Math.sin(S.t*1.2+i))),x+Math.sin(S.t+i)*.7,B+2+f*20,1.7,4+6*f)}
+ // the Statue of Liberty on its island: green copper, floodlit after dark, the torch burning
+ {const sd=E.side>.5,sh=k=>v=>k.map(q=>Math.min(255,q*v)),pa=sh([132,192,170]),gr=sh([206,188,160])
+  // colours are laid twice: daylight, then the floodlight over it
+  const two=(k,d,l,f)=>{f(E.lit(k,d));if(lamp>.03)f(css(k,l*lamp))},cu=(v,...q)=>two(pa(v),.04,.78,k=>poly(k,q)),st=(v,...q)=>two(gr(v),.08,.34,k=>poly(k,q)),box=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]
+  const cloth=(v,f)=>two(pa(v),.04,.78,k=>{c.fillStyle=k;c.beginPath();f();c.closePath();c.fill()}),fold=(w,...q)=>two(pa(.6),.04,.78,k=>seg(k,w,...q))
+  c.save();c.translate(196,305);c.scale(1.13,1.13);shine(0,-22,58,[196,236,214],.34*lamp)
+  c.fillStyle=E.lit([96,136,88],.12);c.beginPath();c.moveTo(-38,37.5);c.quadraticCurveTo(-34,32,-22,31.5);c.lineTo(24,31.5);c.quadraticCurveTo(36,32,40,37.5);c.fill()
+  for(let i=0;i<12;i++){c.fillStyle=E.lit([84,128,82].map(v=>v*(.8+.3*rnd(i+9))),.12);c.beginPath();c.ellipse(i<6?-34+i*2.8:20+(i-6)*2.9,31-rnd(i+4)*1.5,2.6,2.4+rnd(i+2),0,0,7);c.fill()}
+  st(.74,[-21,36.5],[-18.5,28.5],[18.5,28.5],[21,36.5]);st(.88,[-7,36.5],[-5,28.5],[5,28.5],[7,36.5]);rect(E.lit([150,146,140],.12),-38.5,36.5,79,1.6)
+  st(.94,[-12,29],[-11,24.5],[11,24.5],[12,29]);st(1,[-9.8,25],[-8,2],[8,2],[9.8,25]);sd?st(.78,[3,25],[3,2],[8,2],[9.8,25]):st(.78,[-9.8,25],[-8,2],[-3,2],[-3,25])
+  st(1.08,...box(-9.6,0,19.2,2.4));st(1.04,...box(-9.6,15.6,19.2,1.2));for(let i=-1;i<2;i++){rect(E.lit([96,84,78],.1),i*4-1.1,6,2.2,7.6);if(lamp>.03)rect(css(WARMTH,lamp*.9),i*4-1.1,6,2.2,7.6)}
+  cu(sd?1:.76,[-2.6,-39.6],[-9.4,-54.4],[-11.9,-53.6],[-7.6,-33.6],[-3,-32])
+  cloth(1,()=>{c.moveTo(-9.4,0);c.bezierCurveTo(-9,-14,-7.4,-22,-6.8,-30);c.lineTo(-6.4,-37);c.quadraticCurveTo(-4,-40.4,0,-40.8);c.quadraticCurveTo(4.6,-40.4,6.4,-37);c.bezierCurveTo(7.4,-28,8.8,-14,9.6,0)})
+  cloth(.76,()=>{if(sd){c.moveTo(2.4,0);c.bezierCurveTo(3.4,-14,1.4,-26,1.6,-40.6);c.quadraticCurveTo(5,-40,6.4,-37);c.bezierCurveTo(7.4,-28,8.8,-14,9.6,0)}else{c.moveTo(-2.4,0);c.bezierCurveTo(-3,-14,-1.8,-26,-1.8,-40.6);c.quadraticCurveTo(-5,-39.6,-6.4,-37);c.lineTo(-6.8,-30);c.bezierCurveTo(-7.4,-22,-9,-14,-9.4,0)}})
+  fold(.7,[-5.8,-36],[6.2,-23]);fold(.7,[-6.4,-30],[6.8,-18.5]);fold(.6,[-5.4,-24],[-6.6,-1]);fold(.6,[-1.6,-22.5],[-2.4,-1]);fold(.6,[2.4,-19],[2.2,-1]);fold(.6,[5.6,-16],[6.4,-1])
+  cu(.9,[6.6,-36.6],[12,-34.8],[9.8,-23.8],[4.6,-25.6]);fold(.5,[6.6,-36.6],[4.6,-25.6],[9.8,-23.8]);two(pa(1),.04,.78,k=>seg(k,2.4,[6,-35.4],[5.6,-28.6],[8.4,-26.6]))
+  cu(.76,...box(-1.7,-42.6,3.4,3.4));cloth(.7,()=>c.ellipse(0,-45.2,3.5,3.9,0,0,7));cloth(1,()=>c.ellipse(0,-44.8,2.7,3.5,0,0,7))
+  for(let i=0;i<7;i++){const a=Math.PI*(1.1+.8*i/6),p=Math.cos(a),q=Math.sin(a);cu(1,[p*3.2-q*.7,-47+q*2.6+p*.7],[p*8.8,-47+q*8.2],[p*3.2+q*.7,-47+q*2.6-p*.7])}
+  cloth(.88,()=>c.ellipse(0,-46.4,4,3,0,Math.PI,TAU));two(pa(.76),.04,.78,k=>seg(k,1.6,[-10.6,-53.6],[-11,-58]));cu(1,[-14,-60],[-8,-60],[-9.2,-57.6],[-12.8,-57.6])
+  for(const k of [E.lit([248,196,84],0),css([255,226,150],lamp)]){c.fillStyle=k;c.beginPath();c.moveTo(-13,-60);c.quadraticCurveTo(-14.2,-63.6,-10.8,-67.6);c.quadraticCurveTo(-7.8,-63.6,-9,-60);c.fill()}
+  shine(-11,-63,13,[255,214,140],lamp*(.62+.1*Math.sin(S.t*1.9)+.06*Math.sin(S.t*4.3)));c.restore()}
  flag('us',474,272,17,B+3)
  {const x=(S.t*2.2)%700-60,y=B+13;rect(E.lit([232,128,48],.08),x,y-5,34,5);rect(E.lit([240,152,70],.08),x+3,y-9,28,4.4);rect(E.lit([232,128,48],.08),x+8,y-12,18,3);for(let i=0;i<8;i++)rect(lamp>.03?css(WARMTH,lamp):E.lit([60,66,84],.1),x+5+i*3.2,y-7.8,1.8,1.8);poly(E.lit([60,66,84],.08),[[x-1,y-.4],[x+35,y-.4],[x+33,y+2],[x+1,y+2]])}}
 
