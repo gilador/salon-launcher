@@ -10,7 +10,7 @@ final class Panels {
     private static final String[] TITLE = {"", "כל האפליקציות", "HDMI", "הגדרות", "בחירת עיר"};
     private static final String[] SETTING = {"הגדרות הטלוויזיה", "עיר"};
     private static final String[] ACTION = {"הזזה", "הסרה מהשורה", "הוספה לשורה"};
-    static final String CREDIT = "מזג אוויר: Open-Meteo", SOURCES = "מקורות הטלוויזיה", HINT = "לחיצה ארוכה על OK להוספה או הסרה";
+    static final String CREDIT = "מזג אוויר: Open-Meteo.com, רישיון CC BY 4.0", SOURCES = "מקורות הטלוויזיה", HINT = "לחיצה ארוכה על OK להוספה או הסרה";
     private static final float FADE = .06f, NOTICE = 3.2f;
 
     private final Ui ui;

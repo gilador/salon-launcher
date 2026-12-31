@@ -10,11 +10,8 @@ case "${1:-}" in
   *) echo "usage: $0 [debug]" >&2; exit 2 ;;
 esac
 
-export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
-export ANDROID_SDK=/opt/homebrew/share/android-commandlinetools
-export PATH="$JAVA_HOME/bin:$PATH"
+source ./env.sh
 TOOLS="$ANDROID_SDK/build-tools/34.0.0"
-PLATFORM="$ANDROID_SDK/platforms/android-28/android.jar"
 
 for f in "$JAVA_HOME/bin/javac" "$PLATFORM" "$TOOLS/aapt2" "$TOOLS/d8" "$TOOLS/zipalign" "$TOOLS/apksigner"; do
   [ -e "$f" ] || { echo "missing: $f" >&2; exit 1; }
