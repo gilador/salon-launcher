@@ -130,10 +130,14 @@ final class Backdrop {
             c.translate(0, -top);
             c.scale(unit, unit);
             p.place.paint(new Brush(c, p.light, wind));
-            p.cloth = Cloths.bake(p.place.flag, p.light);
+            p.cloth = p.place.cloth(p.light);
             if (p.place.parts.length > 0) parts(p, unit, wind);
         } catch (OutOfMemoryError e) {
             Log.w("Salon", "no memory for " + p.place.key + ": " + e);
+            p.release();
+            return false;
+        } catch (RuntimeException e) { // only a downloaded drawing could get here
+            Log.w("Salon", "painting " + p.place.key + ": " + e);
             p.release();
             return false;
         }
@@ -190,7 +194,15 @@ final class Backdrop {
     private void tend() {
         if (painting || old != null || s.t < retryAt) return;
         if (now == null || now.index != s.place) {
-            start(Places.make(s.place), s.place);
+            Place next;
+            try {
+                next = Places.make(s.place);
+            } catch (RuntimeException e) { // a downloaded one that no longer suits this version
+                Log.w("Salon", "opening " + Atlas.key(s.place) + ": " + e);
+                retryAt = s.t + 60;
+                return;
+            }
+            start(next, s.place);
             return;
         }
         float d = light.differs(now.light);

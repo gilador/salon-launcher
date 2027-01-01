@@ -20,19 +20,32 @@ final class Cloths {
         return id == CH ? 40 : 60;
     }
 
-    static Bitmap bake(int id, Light e) {
-        int w = width(id) * SCALE, h = 40 * SCALE;
+    interface Pattern {
+        void paint(Brush b, Cloths cloths);
+    }
+
+    static Bitmap bake(final int id, Light e) {
+        return bake(width(id), e, new Pattern() {
+            @Override public void paint(Brush b, Cloths cloths) {
+                cloths.paint(id);
+            }
+        });
+    }
+
+    static Bitmap bake(int width, Light e, Pattern pattern) {
+        int w = width * SCALE, h = 40 * SCALE;
         Bitmap m = Bitmap.createBitmap(w + 2 * RIM, h + 2 * RIM, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(m);
         c.clipRect(RIM, RIM, RIM + w, RIM + h);
         c.translate(RIM, RIM);
         c.scale(SCALE, SCALE);
-        new Cloths(new Brush(c, e, 0)).paint(id);
+        Brush b = new Brush(c, e, 0);
+        pattern.paint(b, new Cloths(b));
         return m;
     }
 
     /** Lit from below after dark, so the colours still read. */
-    private int k(int v) {
+    int k(int v) {
         int lamp = M.rgb((int) ((v >> 16 & 255) * .95f), (int) ((v >> 8 & 255) * .88f), (int) ((v & 255) * .8f));
         return M.mix(b.lit(v, .05), lamp, .66f * M.sm(b.e.night * 1.3f) * b.e.lamp);
     }

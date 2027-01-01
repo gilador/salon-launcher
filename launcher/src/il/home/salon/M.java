@@ -67,6 +67,11 @@ final class M {
                 | chan(a & 255, b & 255, t);
     }
 
+    /** f times as bright, still opaque. */
+    static int dim(int k, double f) {
+        return rgb((int) Math.min(255, Math.round((k >> 16 & 255) * f)), (int) Math.min(255, Math.round((k >> 8 & 255) * f)), (int) Math.min(255, Math.round((k & 255) * f)));
+    }
+
     static int alpha(int c, float a) {
         return Math.round(cl(a) * 255) << 24 | c & 0xffffff;
     }

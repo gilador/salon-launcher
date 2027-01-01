@@ -6,7 +6,7 @@ final class Rules {
 
     /** Its place in Words, after World's four. */
     private static final int SNOW = 4;
-    static final long HOUR = 3600000L;
+    static final long HOUR = 3600000L, DAY = 24 * HOUR;
     /** The house sleeps from 23:20 until 5:18. */
     static final float BED = 23 + 20 / 60f, WAKE = 5.3f;
 
@@ -48,6 +48,11 @@ final class Rules {
 
     static boolean due(long fetchedMs, long nowMs) {
         return nowMs < fetchedMs || nowMs - fetchedMs >= HOUR / 2;
+    }
+
+    /** Once a day, and after the clock was set back. */
+    static boolean newPlacesDue(long lookedMs, long nowMs) {
+        return nowMs < lookedMs || nowMs - lookedMs >= DAY;
     }
 
     /** A new distant place at every interval of the local clock. When a day is a whole number of rounds, each day starts one further on. */

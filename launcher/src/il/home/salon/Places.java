@@ -1,16 +1,18 @@
 package il.home.salon;
 
-/** Makes the distant places that Tour lists. */
+/** Makes the distant places that Atlas lists. */
 final class Places {
     private Places() {}
 
     /** For the test extras: a place by its key, or -1. */
     static int find(String key) {
-        return java.util.Arrays.asList(Tour.KEYS).indexOf(key);
+        return Atlas.find(key);
     }
 
     /** A new one each time: only the place on screen is kept. */
     static Place make(int i) {
+        Sheet sheet = Atlas.sheet(i);
+        if (sheet != null) return new Drawing(sheet, sheet.compile());
         switch (Tour.KEYS[i]) {
             case "alps": return new Alps();
             case "giza": return new Giza();

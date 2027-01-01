@@ -28,6 +28,10 @@ abstract class Place {
 
     void part(Brush b, int i) {}
 
+    android.graphics.Bitmap cloth(Light e) {
+        return Cloths.bake(flag, e);
+    }
+
     /** Drawn before the still picture, straight onto the sky. */
     void behind(Live v) {}
 
@@ -50,7 +54,7 @@ abstract class Place {
     }
 
     static int dim(int k, double f) {
-        return M.rgb((int) Math.min(255, Math.round((k >> 16 & 255) * f)), (int) Math.min(255, Math.round((k >> 8 & 255) * f)), (int) Math.min(255, Math.round((k & 255) * f)));
+        return M.dim(k, f);
     }
 
     static int mix(int a, int b, double t) {

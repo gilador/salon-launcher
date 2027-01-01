@@ -14,7 +14,7 @@ import android.graphics.Shader;
 final class Brush {
     final Canvas c;
     final Light e;
-    private final float wind;
+    final float wind;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint add = new Paint(Paint.DITHER_FLAG), cut = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();

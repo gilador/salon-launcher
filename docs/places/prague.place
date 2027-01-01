@@ -1,0 +1,241 @@
+// Prague: the castle and St Vitus above the Vltava, and Charles Bridge.
+// Moving: swans, a river boat, lamplight in the water, gulls, mist.
+name en Prague
+name he פראג
+name ar براغ
+name ru Прага
+name fr Prague
+name es Praga
+name de Prag
+name it Praga
+name pt Praga
+caption en Prague, Czechia
+caption he פראג, צ'כיה
+caption ar براغ، التشيك
+caption ru Прага, Чехия
+caption fr Prague, Tchéquie
+caption es Praga, Chequia
+caption de Prag, Tschechien
+caption it Praga, Cechia
+caption pt Praga, Chéquia
+
+B = 331                      // the water line
+H = 274                      // the foot of the castle
+flag 470, 222, 17
+
+cloth
+  rect #fafaf8, 0, 0, 60, 20
+  rect #d7141a, 0, 20, 60, 20
+  poly #11457e, 0, 0, 30, 20, 0, 40
+end
+
+// a town house: red roof, and lamps in some of its windows
+def house x, y, w, h, n, d
+  wall = mix(#f2dcae, #e8b898, rnd(n + 4))
+  wall = pick(rnd(n + 9) < .3, #f4eee2, wall)
+  two wall, x, y - h, w, h + 3, d, .75
+  poly lit(mix(#b4553c, #c8704c, rnd(n + 2)), d), x - .8, y - h, x + w * .22, y - h - 6, x + w * .78, y - h - 6, x + w + .8, y - h
+  for i 3
+    for j 2
+      pane rnd(n * 7 + i * 3 + j) < .55, x + w * (.18 + .27 * i), y - h + 3 + j * 6.5, 1.7, 2.8, d
+    end
+  end
+end
+
+def tree x, y, s, d
+  for i 7
+    a = rnd(i * 3 + x) * tau
+    disc lit(mix(#4e7448, #8a9a52, rnd(i + x) * .6), d), x + cos(a) * s * .6 + bend(x / 1000) * 4, y + sin(a) * s * .45, s * .55, s * .5
+  end
+end
+
+// one of the cathedral's pointed towers
+def spire x, y, w, top, d
+  stone = #a89c8e
+  two stone, x - w / 2, y - top * .55, w, top * .55, d
+  for i 3
+    door glass(1, #50505e, d, .8), x - w * .16, y - top * .5 + i * top * .16, w * .32, top * .09
+  end
+  poly lit(#5c7068, d), x - w * .55, y - top * .55, x, y - top, x + w * .55, y - top * .55
+  for i 2
+    poly lit(stone, d), x + w * (i - .5) - 1.1, y - top * .55, x + w * (i - .5), y - top * .68, x + w * (i - .5) + 1.1, y - top * .55
+  end
+end
+
+def cathedral x, d
+  stone = #b0a494
+  two stone, x - 4, H - 46, 78, 46, d, .9
+  // the roof, with its chevrons
+  poly lit(#5e6c72, d), x - 2, H - 46, x + 4, H - 64, x + 66, H - 64, x + 76, H - 46
+  for i 9
+    seg litup(#b8b090, d, .5), .7, x + 4 + i * 7, H - 48, x + 7.5 + i * 7, H - 62, x + 11 + i * 7, H - 48
+  end
+  // buttresses and tall windows
+  for i 9
+    poly lit(stone, d), x - 1 + i * 9, H - 44, x + i * 9, H - 56, x + 1 + i * 9, H - 44
+    door glass(1, #4a4c60, d, .9), x + 2 + i * 9, H - 34, 3.6, 22
+  end
+  spire x - 8, H, 11, 94, d
+  spire x + 5, H, 11, 94, d
+  // the great south tower, with its green helmet
+  two stone, x + 24, H - 76, 17, 76, d
+  for i 3
+    door glass(1, #50505e, d, .8), x + 29.5, H - 70 + i * 21, 5.6, 13
+  end
+  disc mix(lit(#e8d8a0, d), #ffe0a0, lamp), x + 32.5, H - 31, 3.4
+  onion x + 32.5, H - 76, 8, 17, #6f9c86, d
+  two #6f9c86, x + 29.5, H - 97, 6, 8, d
+  onion x + 32.5, H - 97, 4, 10, #6f9c86, d
+  seg lit(#d8b860, d), .9, x + 32.5, H - 106, x + 32.5, H - 117
+  shine x + 32.5, H - 50, 62, #ffc880, .3 * lamp
+end
+
+def castle d
+  // the long palace
+  for i 7
+    x = 182 + i * 42
+    two mix(#f0e2c0, #e6cfa8, i % 2), x, H - 20 - 4 * (i % 3), 42, 24 + 4 * (i % 3), d, .96
+    poly lit(#a8604a, d), x - .6, H - 20 - 4 * (i % 3), x + 3, H - 27 - 4 * (i % 3), x + 39, H - 27 - 4 * (i % 3), x + 42.6, H - 20 - 4 * (i % 3)
+    for j 7
+      pane rnd(i * 9 + j) < .6, x + 3.4 + j * 5.5, H - 16 - 4 * (i % 3), 2, 3.6, d
+      pane rnd(i * 5 + j + 40) < .6, x + 3.4 + j * 5.5, H - 8 - 4 * (i % 3), 2, 3.6, d
+    end
+    shine x + 21, H + 2, 32, #ffbe70, .22 * lamp
+  end
+  // St George's two white towers
+  for i 2
+    two #f0e8dc, 418 + i * 13, H - 48, 7, 30, d
+    poly lit(#8c4c40, d), 417 + i * 13, H - 48, 421.5 + i * 13, H - 62, 426 + i * 13, H - 48
+  end
+end
+
+// St Nicholas: a green dome and a bell tower
+def nicholas x, y, d
+  two #f0dcb4, x - 16, y - 24, 32, 26, d
+  two #f0dcb4, x - 10, y - 36, 20, 13, d
+  for i 3
+    door glass(1, #585868, d, .8), x - 7.5 + i * 5.6, y - 33, 3, 8
+  end
+  dome x, y - 36, 11.5, 16, #6fa08a, d
+  two #f0dcb4, x - 2.4, y - 58, 4.8, 7, d
+  onion x, y - 57.5, 3, 7, #6fa08a, d
+  two #f0dcb4, x + 18, y - 50, 8, 52, d
+  onion x + 22, y - 50, 5, 13, #6fa08a, d
+  shine x, y - 30, 38, #ffc880, .28 * lamp
+end
+
+// the bridge tower: dark stone, a steep roof and four little turrets
+def gate x, d
+  stone = #8c7c68
+  two stone, x - 14, B - 74, 28, 70, d, .8
+  rect lit(#6c6050, d), x - 15, B - 46, 30, 1.6
+  door over(lit(#3c3638, d), alpha(#ffb860, lamp * .55)), x - 5.5, B - 24, 11, 14
+  for i 3
+    door glass(1, #464650, d, .9), x - 8.4 + i * 6.4, B - 66, 3.6, 10
+  end
+  poly lit(#4c5660, d), x - 13, B - 74, x - 5, B - 104, x + 5, B - 104, x + 13, B - 74
+  each s in -13, 13
+    two stone, x + s - 2, B - 82, 4, 10, d
+    poly lit(#4c5660, d), x + s - 2.8, B - 82, x + s, B - 96, x + s + 2.8, B - 82
+  end
+  shine x, B - 50, 48, #ffb468, .3 * lamp
+end
+
+def bridge d
+  stone = lit(#a8957c, d)
+  for i 15
+    x = i * 40 - 30
+    path
+    move x, B - 13
+    line x + 40, B - 13
+    line x + 40, B + 9
+    line x + 35, B + 9
+    arc x + 20, B + 6, 15, 13, 0, -pi
+    line x + 5, B + 9
+    line x, B + 9
+    close
+    fill stone
+    // the pier's pointed foot
+    poly lit(#8e7c66, d), x - 5, B + 10, x, B - 2, x + 5, B + 10
+  end
+  rect lit(#c0ae94, d), -30, B - 16, 600, 3.4
+  rect litup(#5c5044, d, .5), -30, B - 12.8, 600, .8
+  // statues and lamps along the parapet
+  for i 15
+    x = i * 40 - 30
+    rect lit(#857663, d), x - 1.7, B - 20, 3.4, 4.5
+    seg lit(#4e4844, d), 2, x, B - 20, x + .4, B - 25
+    disc lit(#4e4844, d), x + .5, B - 27, 1.2
+    seg lit(#3e3e46, d), .8, x + 20, B - 16, x + 20, B - 25
+    lamp x + 20, B - 26, 1.5
+    shine x + 20, B - 26, 11, #ffcc80, .42 * lamp
+  end
+end
+
+paint
+  ground lit(#8ea48c, .6), 296, 12, 1.2
+  // the castle hill, and the wooded slope to its left
+  ground lit(#6f8f62, .36), 288, 9, 2.1
+  castle .24
+  cathedral 288, .22
+  path
+  move 120, B
+  cubic 150, 286, 170, H - 2, 200, H
+  line 480, H
+  cubic 520, H + 4, 560, 302, 640, B
+  close
+  fill lit(#6c9058, .24)
+  for i 46
+    tree 138 + i * 10.4 + rnd(i) * 6, max(H + 5, 312 - i * 3.6) + rnd(i + 5) * 5 + max(0, i - 34) * 3, 8 + rnd(i + 8) * 3, .22
+  end
+  pole 470, 222, 17, H
+  for i 27
+    house 150 + i * 16 + rnd(i) * 4, B - 22 - 5 * rnd(i + 3), 14 + 5 * rnd(i + 6), 11 + 6 * rnd(i + 7), i + 50, .2
+  end
+  nicholas 226, B - 16, .17
+  for i 34
+    house i * 17 - 8 + rnd(i) * 3, B - 4, 15 + 4 * rnd(i + 2), 12 + 8 * rnd(i + 3), i, .13
+  end
+  for i 24
+    tree 600 + i * 17 + rnd(i) * 8, B - 5, 9 + 4 * rnd(i + 2), .26
+  end
+  sea B - 2, #5f8a92, .2
+  bridge .07
+  gate 104, .05
+end
+
+part swan -6, -9, 7, 2
+  disc lit(#fafaf6, .03), 0, -1.6, 4.6, 2.2
+  poly lit(#fafaf6, .03), -3, -2, -6, -4.6, -1, -3.4
+  path
+  move 3.6, -2
+  quad 5.6, -4, 4, -6.6
+  stroke lit(#fafaf6, .03), 1.2
+  disc lit(#fafaf6, .03), 4.5, -7, 1.1
+  poly lit(#e08030, .03), 5.2, -7.4, 6.8, -6.5, 5.2, -6.5
+end
+
+part boat -25, -12, 25, 4
+  poly lit(#f4f2ec, .05), -24, -3, 24, -3, 20, 3, -21, 3
+  rect lit(#2e5c86, .05), -23, -1.4, 45, 1.4
+  rect lit(#e8d8b8, .05), -18, -9, 32, 6
+  rect lit(#a04838, .05), -20, -10.6, 36, 1.8
+  for i 7
+    pane 1, -16 + i * 4.3, -7.6, 2.8, 3, .08
+  end
+  lamp 22, -4.4, 1
+end
+
+live
+  veil 420 + sin(t * .03) * 30, 312, 170, 9, .3
+  glints B + 9, 0, 1000
+  glitter B + 8, 0, 620, 60, #ffc870
+  x = cross(1.6, 330, 640)
+  part boat, x, B + 15 + sin(t * .9) * .4
+  for i 3
+    push 150 + i * 17 + sin(t * .05 + i) * 12, B + 16 + i * 3 % 5, sin(t * .7 + i) * 2, .8, .8
+      part swan, 0, 0
+    end
+  end
+  birds 240, 200, 4
+end

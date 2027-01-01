@@ -7,6 +7,8 @@ import java.util.List;
 
 /** The panels over the scene: dark glass, the row's type and its ring. Each fades and rises in, and fades out. */
 final class Panels {
+    /** Lines of places that fit above the row; with more of them the list scrolls. */
+    private static final int PLACE_LINES = 7;
     private static final float FADE = .06f, NOTICE = 3.2f;
 
     private final boolean rtl = Words.now.rtl;
@@ -103,6 +105,10 @@ final class Panels {
                 to = Math.max(0, Math.min(to, all - view));
                 scroll = fresh ? to : Look.ease(scroll, to, dt, .09f);
                 for (int i = 0; i < grid.size(); i++) if (grid.get(i).art != null) grid.get(i).shown = Math.min(1, grid.get(i).shown + dt / .2f);
+            } else {
+                float view = b - 2 * q - top, to = Math.max(y + lineH - view, Math.min(scroll, y));
+                to = Math.max(0, Math.min(to, lines() * pitchY - (pitchY - lineH) - view));
+                scroll = fresh ? to : Look.ease(scroll, to, dt, .09f);
             }
             fresh = false;
             ring.aim(shown, x, y, x + lineW, y + lineH);
@@ -140,6 +146,10 @@ final class Panels {
 
     private float menuHeight() {
         return (4.6f + menuCount * 5.8f + .4f) * q;
+    }
+
+    private int lines() {
+        return (count + cols - 1) / cols;
     }
 
     private float pad() {
@@ -196,7 +206,7 @@ final class Panels {
         pitchX = lineW + 1.5f * q;
         pitchY = lineH + gap;
         top = t + 5.4f * q;
-        h = (count + cols - 1) / cols * pitchY - gap + (shown == Ui.SETTINGS ? 3.6f * q : 0);
+        h = (shown == Ui.PLACES ? Math.min(PLACE_LINES, lines()) : lines()) * pitchY - gap + (shown == Ui.SETTINGS ? 3.6f * q : 0);
         b = top + h + 2 * q;
     }
 
@@ -238,8 +248,14 @@ final class Panels {
 
     private void lines(Canvas c) {
         String[] names = shown >= Ui.CITIES ? Ui.choices(shown) : null;
+        boolean more = shown == Ui.PLACES && lines() > PLACE_LINES;
         c.save();
-        c.translate(0, top);
+        if (more) {
+            float high = b - 2 * q - top, all = lines() * pitchY - (pitchY - lineH), x = from(r, l, -.8f * q), y = top + high * scroll / all;
+            look.surface(c, x - .15f * q, y, x + .15f * q, y + high * high / all, .15f * q, 0xffffff, .45f * open);
+            c.clipRect(l, top - .95f * q, r, b - 1.05f * q);
+        }
+        c.translate(0, top - scroll);
         for (int i = 0; i < count; i++) {
             float x = cell(i % cols), y = i / cols * pitchY, mid = y + lineH / 2;
             look.surface(c, x, y, x + lineW, y + lineH, look.corner, 0xffffff, (i == shownAt ? .16f : .08f) * open);

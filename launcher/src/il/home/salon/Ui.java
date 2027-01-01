@@ -206,7 +206,7 @@ final class Ui {
     /** The names in a panel of choices. */
     static String[] choices(int panel) {
         Words w = Words.now;
-        return panel == CITIES ? w.cities : panel == PLACES ? w.places : panel == PACE ? w.paces : w.languages();
+        return panel == CITIES ? w.cities : panel == PLACES ? Atlas.names() : panel == PACE ? w.paces : w.languages();
     }
 
     boolean chosen(int panel, int i) {

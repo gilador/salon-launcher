@@ -48,6 +48,9 @@ final class All {
         run("RowStore", RowStoreTest::run);
         run("Ports", PortsTest::run);
         run("Tour", TourTest::run);
+        run("Sheet", SheetTest::run);
+        run("Shelf", ShelfTest::run);
+        run("Web", WebTest::run);
         run("Ui", UiTest::run);
         run("Guard", GuardTest::run);
         System.out.println("total: " + passed + " passed, " + failed + " failed");

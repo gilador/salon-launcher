@@ -2,7 +2,7 @@
 
 *[עברית](README.he.md)*
 
-A home screen for Android TV: a cabin on a hill that changes with the hour and the weather, with a different place in the world behind it every 10 minutes. No ads, no background services, and one permission: internet, for the weather.
+A home screen for Android TV: a cabin on a hill that changes with the hour and the weather, with a different place in the world behind it every 10 minutes. No ads, no background services, and one permission: internet, for the weather and new places.
 
 ![A day going by: Paris in the morning, then Mount Fuji, Giza, Sydney, London and New York at night](pictures/a-day.gif)
 
@@ -32,8 +32,14 @@ The launcher follows the TV's language, and you can choose another in the settin
 
 To add a language or fix a word, edit `Words.java`.
 
+## New places
+19 places are part of the app. More can be added without a new version: the TV looks for them once a day at launcher.gor84.com/places, and keeps them for when there is no network. They join the rotation and the list in the settings by themselves. Prague is the first.
+
+Each is a small drawing file in [`docs/places`](docs/places/README.md), which explains how to write one. After a change there, run `launcher/places.sh`. If you fork this, point `FROM` in `Library.java` at your own copy.
+
 ## What is here
 - `launcher/`: the app. Plain Java, with no libraries and no Gradle
+- `docs/`: the web page, and the places that TVs download
 - `launcher-spec.md` (Hebrew) and `launcher-plan.md`: what it does and how it was built
 - `living-home.html`: the live sketch it grew from. Opens in a browser
 
@@ -79,10 +85,10 @@ If the home screen keeps crashing, a plain emergency screen opens instead, with 
 ## The signing key
 The first build creates `launcher/debug.keystore`, which git ignores. Updates must be signed with the same file, so keep a backup. It has the standard debug password, so don't use it to sign an app you publish.
 
-## Weather data and privacy
+## Weather, new places and privacy
 [Weather data by Open-Meteo.com](https://open-meteo.com/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app turns their weather codes into its own wording and pictures. Their free service is for [non-commercial use](https://open-meteo.com/en/terms), so a commercial version needs its own plan with them.
 
-The app sends them only the coordinates of the chosen city's centre. It collects nothing.
+The app sends them only the coordinates of the chosen city's centre. Once a day it also reads the list of places from this project's page, which GitHub hosts. It sends nothing about you or the TV there, but GitHub, like any website, sees the address the request comes from. The app collects nothing.
 
 ## License
 [MIT](LICENSE). App names and logos belong to their owners. This project is not connected to Xiaomi, Google or any of the apps it opens.

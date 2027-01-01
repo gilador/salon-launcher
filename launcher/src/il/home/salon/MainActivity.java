@@ -17,6 +17,7 @@ import android.view.ViewConfiguration;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -31,6 +32,7 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
     private Ui ui;
     private Apps apps;
     private Weather weather;
+    private Library library;
     private SceneView view;
     private AccessibilityManager reader;
     private final List<App> row = new ArrayList<App>(), grid = new ArrayList<App>();
@@ -59,6 +61,7 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
         }
         getWindow().setBackgroundDrawable(null); // the scene covers every pixel
         prefs = getSharedPreferences("home", MODE_PRIVATE);
+        library = new Library(prefs, new File(getFilesDir(), "places"));
         ui = new Ui(new RowStore(prefs.getString("row", null)), new Tour(prefs.getString("hidden", null), prefs.getInt("minutes", Tour.DEFAULT_MINUTES)), this);
         apps = new Apps(this, this);
         weather = new Weather(prefs, this);
@@ -97,6 +100,7 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
         apps.start(row);
         justStarted = true;
         weather.start();
+        library.start();
         touched();
         view.setStarted(true);
     }
@@ -119,6 +123,7 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
         unregisterReceiver(receiver);
         ui.home();
         weather.stop();
+        library.stop();
         view.setStarted(false);
         apps.stop();
         safety.hidden();
@@ -300,6 +305,7 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
 
     @Override public void minute() {
         weather.check();
+        library.check();
         stayAwake();
     }
 

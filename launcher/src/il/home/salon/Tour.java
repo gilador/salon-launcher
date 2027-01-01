@@ -1,10 +1,11 @@
 package il.home.salon;
 
 import java.util.Arrays;
-import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
 
-/** The distant places on offer, in the order they come round, which of them were chosen, and how often they change. Words has their names. */
+/** The distant places on offer, in the order they come round and before the downloaded ones in Atlas, which of them were chosen, and how often they change. Words has their names. */
 final class Tour {
     static final String[] KEYS = {"alps", "giza", "paris", "fuji", "santorini", "newyork", "norway", "venice", "london", "jerusalem",
             "machu", "taj", "wall", "kilimanjaro", "rio", "sydney", "monument", "halong", "holland"};
@@ -12,51 +13,52 @@ final class Tour {
     static final int[] MINUTES = {5, 10, 15, 30, 60, 180};
     static final int DEFAULT_MINUTES = 10;
 
-    private final boolean[] hidden = new boolean[KEYS.length];
+    /** Their keys, also of places that are not here now but may come back. */
+    private final Set<String> hidden = new TreeSet<String>();
     /** Index into MINUTES. */
     int pace;
 
     /** Text from saved(), or null for every place. Hidden ones are what is saved, so a place added later shows up by itself. */
     Tour(String saved, int minutes) {
-        List<String> off = Arrays.asList((saved == null ? "" : saved).split("\n"));
-        for (int i = 0; i < KEYS.length; i++) hidden[i] = off.contains(KEYS[i]);
-        if (chosen() == 0) Arrays.fill(hidden, false);
+        for (String key : (saved == null ? "" : saved).split("\n")) if (!key.isEmpty()) hidden.add(key);
+        if (chosen() == 0) hidden.clear();
         pace = Math.max(0, Arrays.binarySearch(MINUTES, DEFAULT_MINUTES));
         for (int i = 0; i < MINUTES.length; i++) if (MINUTES[i] == minutes) pace = i;
     }
 
     String saved() {
         StringBuilder s = new StringBuilder();
-        for (int i = 0; i < KEYS.length; i++) if (hidden[i]) s.append(s.length() == 0 ? "" : "\n").append(KEYS[i]);
+        for (String key : hidden) s.append(s.length() == 0 ? "" : "\n").append(key);
         return s.toString();
     }
 
     boolean has(int i) {
-        return !hidden[i];
+        return !hidden.contains(Atlas.key(i));
     }
 
     int chosen() {
         int n = 0;
-        for (boolean h : hidden) if (!h) n++;
+        for (int i = 0; i < Atlas.count(); i++) if (has(i)) n++;
         return n;
     }
 
     /** False when it is the last one left, which stays. */
     boolean toggle(int i) {
-        if (!hidden[i] && chosen() == 1) return false;
-        hidden[i] = !hidden[i];
+        if (!has(i)) hidden.remove(Atlas.key(i));
+        else if (chosen() == 1) return false;
+        else hidden.add(Atlas.key(i));
         return true;
     }
 
     /** The place to show at a moment of the local clock. */
     int at(long localMs) {
         int left = Rules.place(localMs, MINUTES[pace] * 60000L, chosen());
-        for (int i = 0; ; i++) if (!hidden[i] && left-- == 0) return i;
+        for (int i = 0; ; i++) if (has(i) && left-- == 0) return i;
     }
 
     /** For the settings: how many are chosen, and how often they change. Words has their names. */
     String summary() {
-        return chosen() == KEYS.length ? Words.now.all : String.format(Locale.ROOT, Words.now.some, chosen(), KEYS.length);
+        return chosen() == Atlas.count() ? Words.now.all : String.format(Locale.ROOT, Words.now.some, chosen(), Atlas.count());
     }
 
     String every() {

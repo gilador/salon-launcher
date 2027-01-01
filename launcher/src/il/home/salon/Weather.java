@@ -6,11 +6,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -100,14 +96,8 @@ final class Weather {
 
     private void cancel() {
         if (running == null) return;
-        final Fetch f = running;
+        running.web.cancel();
         running = null;
-        f.cancelled = true;
-        new Thread("weather-cancel") { // closing a secure connection is itself network work
-            @Override public void run() {
-                f.close();
-            }
-        }.start();
     }
 
     private void done(Fetch f, Reading r) {
@@ -127,28 +117,19 @@ final class Weather {
 
     private final class Fetch implements Runnable {
         private final int city;
-        volatile boolean cancelled;
-        private volatile HttpURLConnection connection;
+        final Web web = new Web();
 
         Fetch(int city) {
             this.city = city;
         }
 
-        void close() {
-            HttpURLConnection c = connection;
-            if (c != null) c.disconnect();
-        }
-
         @Override public void run() {
             Reading r = null;
             try {
-                String body = read();
-                r = parse(body);
+                r = parse(web.read(url(city), LONGEST));
                 if (r == null) Log.w(TAG, "weather: reply not usable");
             } catch (IOException | RuntimeException e) { // some network stacks throw unchecked errors when cut off
-                if (!cancelled) Log.w(TAG, "weather: " + e);
-            } finally {
-                close();
+                if (!web.cancelled) Log.w(TAG, "weather: " + e);
             }
             final Reading result = r;
             main.post(new Runnable() {
@@ -156,29 +137,6 @@ final class Weather {
                     done(Fetch.this, result);
                 }
             });
-        }
-
-        private String read() throws IOException {
-            HttpURLConnection c = (HttpURLConnection) new URL(url(city)).openConnection();
-            connection = c;
-            if (cancelled) throw new IOException("cancelled");
-            c.setConnectTimeout(10000);
-            c.setReadTimeout(10000);
-            c.setInstanceFollowRedirects(false);
-            c.setUseCaches(false);
-            c.setRequestProperty("User-Agent", "home-screen/1.0"); // the default one names the TV model
-            c.setRequestProperty("Connection", "close");
-            int status = c.getResponseCode();
-            if (status != 200) throw new IOException("status " + status);
-            InputStream in = c.getInputStream();
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] part = new byte[4096];
-            for (int n; (n = in.read(part)) >= 0; ) {
-                if (cancelled) throw new IOException("cancelled");
-                out.write(part, 0, n);
-                if (out.size() > LONGEST) throw new IOException("reply too long");
-            }
-            return out.toString("UTF-8");
         }
     }
 

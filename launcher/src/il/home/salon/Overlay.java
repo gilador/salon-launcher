@@ -62,7 +62,7 @@ final class Overlay {
 
     /** For a screen reader. */
     String spoken() {
-        return clock + ", " + date + (temp.isEmpty() ? "" : ", " + temp) + (condition.isEmpty() ? "" : ", " + condition) + (place < 0 ? "" : ", " + Words.now.captions[place]);
+        return clock + ", " + date + (temp.isEmpty() ? "" : ", " + temp) + (condition.isEmpty() ? "" : ", " + condition) + (place < 0 ? "" : ", " + Atlas.caption(place));
     }
 
     /** Where a tile of the row stands, for a panel that hangs above it. */
@@ -191,7 +191,7 @@ final class Overlay {
         image.setAlpha(Math.round(255 * a));
         c.drawBitmap(info, null, infoBox, image);
         c.drawBitmap(menu, null, menuBox, image);
-        if (named >= 0) look.text(c, look.plain, Words.now.captions[named], 5 * q, look.H - 2 * q, 1.3f, Paint.Align.LEFT, .7f * naming * a);
+        if (named >= 0) look.text(c, look.plain, Atlas.caption(named), 5 * q, look.H - 2 * q, 1.3f, Paint.Align.LEFT, .7f * naming * a);
         float up = -lift * .9f * q;
         int focused = ui.onMenu ? -1 : ui.rowAt;
         for (int i = 0; i < row.size(); i++) if (i != focused) tile(c, i, 0, a);

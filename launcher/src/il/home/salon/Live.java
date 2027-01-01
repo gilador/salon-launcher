@@ -79,6 +79,16 @@ final class Live {
         c.restore();
     }
 
+    int depth() {
+        return c.getSaveCount();
+    }
+
+    /** Closes whatever was left open since depth(). */
+    void back(int depth) {
+        flush();
+        if (c.getSaveCount() > depth) c.restoreToCount(depth);
+    }
+
     private int faded(int k) {
         return all >= 1 ? k : M.alpha(k, (k >>> 24) / 255f * all);
     }
