@@ -46,6 +46,7 @@ final class All {
         run("Weather", WeatherTest::run);
         run("RowStore", RowStoreTest::run);
         run("Ports", PortsTest::run);
+        run("Tour", TourTest::run);
         run("Ui", UiTest::run);
         run("Guard", GuardTest::run);
         System.out.println("total: " + passed + " passed, " + failed + " failed");

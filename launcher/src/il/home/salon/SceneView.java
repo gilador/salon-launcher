@@ -310,7 +310,8 @@ final class SceneView extends View implements Choreographer.FrameCallback {
         int condition = r == null ? World.CLEAR : Rules.condition(r.code, r.wind);
         float temp = r == null ? Float.NaN : r.temp, rise = r == null ? World.RISE : r.rise, set = r == null ? World.SET : r.set;
         world.hourTarget = h;
-        world.place = fixedPlace >= 0 ? fixedPlace : Rules.place(local, Places.N);
+        if (fixedPlace >= 0) world.place = fixedPlace;
+        else if (ui.panel != Ui.PLACES) world.place = ui.tour.at(local); // the view waits until the choosing is done
         world.set(condition, Rules.family(condition, temp, h, rise, set), temp, rise, set);
 
         // an old temperature is not shown, but the scene goes on with the last one known

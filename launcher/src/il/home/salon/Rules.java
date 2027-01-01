@@ -48,9 +48,11 @@ final class Rules {
         return nowMs < fetchedMs || nowMs - fetchedMs >= HOUR / 2;
     }
 
-    /** A new distant place every hour of the local clock; count must not divide 24, so each day differs from the last. */
-    static int place(long localMs, int count) {
-        return (int) Math.floorMod(Math.floorDiv(localMs, HOUR), (long) count);
+    /** A new distant place at every interval of the local clock. When a day is a whole number of rounds, each day starts one further on. */
+    static int place(long localMs, long every, int count) {
+        long turn = Math.floorDiv(localMs, every);
+        if (24 * HOUR / every % count == 0) turn += Math.floorDiv(localMs, 24 * HOUR);
+        return (int) Math.floorMod(turn, (long) count);
     }
 
     /** The view replaces the screensaver, but not for ever: long after the last key, the TV may do as it likes. */

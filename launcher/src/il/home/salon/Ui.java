@@ -8,9 +8,9 @@ final class Ui {
     static final int LEFT = 0, RIGHT = 1, UP = 2, DOWN = 3;
     /** Top menu, right to left. */
     static final int MENU_APPS = 0, MENU_HDMI = 1, MENU_SETTINGS = 2, MENU = 3;
-    static final int NONE = 0, APPS = 1, HDMI = 2, SETTINGS = 3, CITIES = 4;
-    static final int APP_COLS = 5, CITY_COLS = 3;
-    static final int SET_TV = 0, SET_CITY = 1, SETTINGS_LINES = 2;
+    static final int NONE = 0, APPS = 1, HDMI = 2, SETTINGS = 3, CITIES = 4, PLACES = 5, PACE = 6;
+    static final int APP_COLS = 5, CHOICE_COLS = 3;
+    static final int SET_TV = 0, SET_CITY = 1, SET_PLACES = 2, SET_PACE = 3, SETTINGS_LINES = 4;
     /** What the small menu of an app can offer. */
     static final int MOVE = 0, REMOVE = 1, ADD = 2;
 
@@ -19,12 +19,14 @@ final class Ui {
         void openInput(int index);
         void openTvSettings();
         void cityChosen(int index);
+        void tourChanged();
         void rowChanged();
         void panelOpened(int panel);
         void notice(String text);
     }
 
     final RowStore store;
+    final Tour tour;
     private final Host host;
     /** Installed apps in grid order, and the ones in the row. */
     final ArrayList<String> apps = new ArrayList<String>(), row = new ArrayList<String>();
@@ -41,8 +43,9 @@ final class Ui {
     /** OK went down here and has not been used up. */
     private boolean armed;
 
-    Ui(RowStore store, Host host) {
+    Ui(RowStore store, Tour tour, Host host) {
         this.store = store;
+        this.tour = tour;
         this.host = host;
     }
 
@@ -91,7 +94,16 @@ final class Ui {
             host.openInput(at);
         } else if (panel == SETTINGS) {
             if (at == SET_TV) host.openTvSettings();
-            else open(CITIES, city);
+            else if (at == SET_CITY) open(CITIES, city);
+            else if (at == SET_PLACES) open(PLACES, 0);
+            else open(PACE, tour.pace);
+        } else if (panel == PLACES) { // any number of them, so it stays open
+            if (tour.toggle(at)) host.tourChanged();
+            else host.notice("צריך להשאיר לפחות מקום אחד");
+        } else if (panel == PACE) {
+            tour.pace = at;
+            host.tourChanged();
+            open(SETTINGS, SET_PACE);
         } else {
             city = at;
             host.cityChosen(at);
@@ -127,9 +139,9 @@ final class Ui {
             moving = false;
         } else if (target != null) {
             target = null;
-        } else if (panel == CITIES) {
+        } else if (panel >= CITIES) {
+            at = panel == CITIES ? SET_CITY : panel == PLACES ? SET_PLACES : SET_PACE;
             panel = SETTINGS;
-            at = SET_CITY;
         } else {
             panel = NONE;
         }
@@ -175,12 +187,21 @@ final class Ui {
     }
 
     int columns() {
-        return panel == APPS ? APP_COLS : panel == CITIES ? CITY_COLS : 1;
+        return panel == APPS ? APP_COLS : panel >= CITIES ? CHOICE_COLS : 1;
     }
 
     int count() {
         // with no HDMI input found, one line leads to the TV's own sources
-        return panel == APPS ? apps.size() : panel == CITIES ? Cities.NAMES.length : panel == SETTINGS ? SETTINGS_LINES : Math.max(1, inputs);
+        return panel == APPS ? apps.size() : panel == SETTINGS ? SETTINGS_LINES : panel >= CITIES ? choices(panel).length : Math.max(1, inputs);
+    }
+
+    /** The names in a panel of choices. */
+    static String[] choices(int panel) {
+        return panel == CITIES ? Cities.NAMES : panel == PLACES ? Tour.NAMES : Tour.PACES;
+    }
+
+    boolean chosen(int panel, int i) {
+        return panel == CITIES ? i == city : panel == PLACES ? tour.has(i) : i == tour.pace;
     }
 
     // ---- the world changes underneath

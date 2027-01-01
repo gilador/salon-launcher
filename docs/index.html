@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A different view every hour: an Android TV home screen</title>
-<meta name="description" content="An open source home screen for Android TV. Behind its cabin is a different place in the world every hour. Try all twenty, by day, at night and in a storm.">
+<title>A different view every ten minutes: an Android TV home screen</title>
+<meta name="description" content="An open source home screen for Android TV. Behind its cabin is a different place in the world every ten minutes. Try them all, by day, at night and in a storm.">
 <link rel="canonical" href="https://launcher.gor84.com/">
-<meta property="og:title" content="A different view every hour">
-<meta property="og:description" content="An open source home screen for Android TV, with a different place in the world behind it every hour.">
+<meta property="og:title" content="A different view every ten minutes">
+<meta property="og:description" content="An open source home screen for Android TV, with a different place in the world behind it every ten minutes.">
 <meta property="og:url" content="https://launcher.gor84.com/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='90 40 140 100'%3E%3Cpath fill='%23a8704a' d='M125 80h70v40h-70z'/%3E%3Cpath fill='%237c3e36' d='M115 82l20-32h50l20 32z'/%3E%3Cpath fill='%23ffcc76' d='M140 92h14v12h-14zM166 92h14v12h-14z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;400;500;700&display=swap">
@@ -45,8 +45,8 @@ header div{display:grid;gap:6px;flex:1 1 320px}
 .gh{display:inline-flex;gap:10px;align-items:center;min-height:44px;padding:8px 16px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:500;text-decoration:none}
 footer{margin-top:36px;border-top:1px solid #3a3f45;padding-top:20px;font-size:14px;display:grid;gap:6px}
 </style></head><body><main>
-<header><div><h1>A different view every hour</h1>
-<p>A home screen for Android TV. Behind the cabin is another place in the world, and it changes on the hour. Pick a place, drag the hour, change the weather.</p></div>
+<header><div><h1>A different view every ten minutes</h1>
+<p>A home screen for Android TV. Behind the cabin is another place in the world, and it changes every ten minutes, or as often as you choose. Pick a place, drag the hour, change the weather.</p></div>
 <a class="gh" href="https://github.com/gilador/salon-launcher"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub</a></header>
 <div id="tv"><canvas width="1280" height="720" role="img" aria-label="The launcher home screen with a distant place behind the cabin"></canvas><div class="ui"><div class="m"><span>All apps</span><span>HDMI</span><span>Settings</span></div>
 <time></time><div id="d"></div><div id="t"></div>
@@ -54,7 +54,7 @@ footer{margin-top:36px;border-top:1px solid #3a3f45;padding-top:20px;font-size:1
 <div class="keys" id="pl" role="group" aria-label="Place"></div>
 <div class="c"><label for="h">Hour<input id="h" type="range" min="0" max="23.98" step=".02" value="16.3"></label><div class="keys" id="w" role="group" aria-label="Weather"></div><button id="p" aria-pressed="false">Play a day, new place each hour</button></div>
 <p>The time and weather are your living room’s, not the place’s. When it rains at home, it rains in Paris.</p>
-<h2>All twenty places</h2>
+<h2>All the places</h2>
 <p>Click any picture to see it moving on the big screen.</p>
 <div id="g"></div>
 <h2>What changes in each place</h2>
@@ -488,7 +488,6 @@ const jack=(b,g,k,s=1)=>{const w=60*s,h=40*s,line=(c,lw,...q)=>{g.strokeStyle=k(
  b([22,40,106],0,0,w,h);line(W,8,0,0,60,40);line(W,8,60,0,0,40);line(R,2.7,0,1.6,30,21.6);line(R,2.7,30,18.4,60,38.4);line(R,2.7,60,1.6,30,21.6);line(R,2.7,30,18.4,0,38.4);b(W,23.3*s,0,13.4*s,h);b(W,0,13.3*s,w,13.4*s);b(R,26*s,0,8*s,h);b(R,0,16*s,w,8*s);g.restore()}
 Object.assign(FLAGS,{
  no:[60,b=>{b([186,12,47],0,0,60,40);b([250,250,248],16.4,0,10.9,40);b([250,250,248],0,15,60,10);b([0,32,91],19.1,0,5.5,40);b([0,32,91],0,17.5,60,5)}],
- tr:[60,(b,g,k)=>{b([227,10,23],0,0,60,40);const d=(c,x,r)=>{g.fillStyle=k(c);g.beginPath();g.arc(x,20,r,0,7);g.fill()};d([250,250,248],21,10.5);d([227,10,23],23.6,8.4);g.fillStyle=k([250,250,248]);cross5(g,34.5,20,5.4)}],
  it:[60,b=>{b([0,140,69],0,0,20,40);b([246,248,246],20,0,20,40);b([205,33,42],40,0,20,40)}],
  gb:[60,(b,g,k)=>jack(b,g,k)],
  il:[60,(b,g,k)=>{b([252,252,250],0,0,60,40);b([0,56,184],0,4.6,60,6);b([0,56,184],0,29.4,60,6);g.strokeStyle=k([0,56,184]);g.lineWidth=1.5;for(const s of [-1,1]){g.beginPath();for(let i=0;i<3;i++){const a=s*Math.PI/2+i*TAU/3;g.lineTo(30+Math.cos(a)*7.4,20+Math.sin(a)*7.4)}g.closePath();g.stroke()}}],
@@ -531,25 +530,6 @@ function norway(){const {c,S,night,lamp}=E
  for(let i=0;i<8;i++){const x=356+i*19+rnd(i)*5,y=345+(i%2),k=i==3?[236,190,96]:i==6?[240,238,230]:[182,54,46];seg(E.lit([92,78,70],.12),1,[x-5,y],[x-5,y+6]);seg(E.lit([92,78,70],.12),1,[x+5,y],[x+5,y+6]);two(k,x-7,y-9,14,9.5,.1);poly(E.lit([84,92,104],.12),[[x-8.6,y-8.6],[x-3,y-15.5],[x+3,y-15.5],[x+8.6,y-8.6]]);for(const q of [-4.2,1.6]){rect(E.lit([246,246,242],.08),x+q-.5,y-7.5,3.6,4.4);pane(rnd(i+q)<.85,x+q,y-7,2.6,3.4)}shine(x,y-3,14,[255,180,90],.2*lamp)}
  flag('no',338,278,17,352);glitter(338,340,520,30)
  {const x=cross(1.6,250,620),y=343;poly(E.lit([36,46,64],.1),[[x-15,y-3],[x+17,y-3],[x+13,y+2],[x-13,y+2]]);rect(E.lit([250,250,248],.08),x-10,y-7,19,4);rect(E.lit([250,250,248],.08),x-5,y-10,10,3);rect(E.lit([200,50,44],.08),x-2,y-13,4,3);for(let i=0;i<6;i++)pane(1,x-8.6+i*3,y-6,1.6,1.6)}}
-
-function cappadocia(){const {c,S,lamp,day}=E,stone=[232,196,152]
- ground(E.lit([214,176,150],.6),306,12,1.4);peak(700,268,372,170,190,401,{d:.62,snow:.3,jag:.3,rock:[170,150,150]})
- ground(E.lit([222,186,146],.46),322,10,3.4)
- const chim=(x,y,h,w,s,d)=>{const L=[],R=[],n=8;for(let i=0;i<=n;i++){const t=i/n,q=w*(.4+.6*Math.pow(t,1.35))*(1+.1*(rnd(s+i)-.5));L.push([x-q,y-h*(1-t)]);R.push([x+q,y-h*(1-t)])}
-  poly(E.lit(stone.map(v=>v*(.68+.32*E.side)),d),[...L,[x+w*.15,y],[x+w*.05,y-h]]);poly(E.lit(stone.map(v=>v*(1-.32*E.side)),d),[...R,[x+w*.15,y],[x+w*.05,y-h]])
-  for(let i=1;i<4;i++)seg(E.lit([188,140,108],d,.6),.7,[x-w*(.3+.18*i),y-h*(.86-.22*i)],[x+w*(.3+.16*i),y-h*(.84-.22*i)])
-  poly(E.lit([128,98,86],d),[[x-w*.66,y-h*.96],[x-w*.5,y-h*1.04],[x-w*.12,y-h-w*.62],[x+w*.16,y-h-w*.58],[x+w*.52,y-h*1.03],[x+w*.64,y-h*.95]])
-  if(w>9)for(const [a,b] of [[-.22,.5],[.16,.36],[-.3,.22],[.3,.62]]){const on=rnd(s+a*9)<.75;path(on&&lamp>.03?css(WARMTH,lamp):E.lit([96,66,58],d),g=>g.ellipse(x+a*w,y-h*b,1.5,2.4,0,0,7))}}
- for(let i=0;i<17;i++)chim(24+i*34+rnd(i+3)*16,342,22+24*rnd(i+4),9+5*rnd(i+5),i*7,.42)
- // balloons: up in dry daylight, moored and glowing after dark or in the rain
- const up=sm((day-.28)*1.8)*(1-cl(S.rain*3)),pal=[[[206,58,50],[250,214,110]],[[52,112,176],[246,242,230]],[[240,150,52],[176,46,60]],[[96,152,96],[248,226,140]],[[132,84,158],[244,184,196]]]
- const B=[[318,150,19,0],[212,196,14,1],[424,196,15,2],[266,246,9.5,3],[486,250,9,4],[160,262,7.5,2],[372,262,8,1],[560,212,8,0],[118,206,9,3],[640,300,5,4]];B.forEach(([x,y,r,p],i)=>{const X=x+up*(Math.sin(S.t*.03+i*2)*16+Math.sin(S.t*.011+i)*10),Y=lerp(334-r*1.75+(i%3)*4,y+Math.sin(S.t*.05+i*1.7)*7,up),d=.06+(20-r)*.022,[k1,k2]=pal[p]
-  const fire=lamp*(.55+.45*Math.pow(.5+.5*Math.sin(S.t*.9+i*2.3),3)),body=()=>{c.beginPath();c.moveTo(X-r*.24,Y+r*1.28);c.bezierCurveTo(X-r*.6,Y+r*.8,X-r,Y+r*.5,X-r,Y);c.arc(X,Y,r,Math.PI,0);c.bezierCurveTo(X+r,Y+r*.5,X+r*.6,Y+r*.8,X+r*.24,Y+r*1.28)}
-  c.save();body();c.clip();rect(E.lit(k1,d),X-r,Y-r,2*r,2.4*r);for(const q of [-.66,0,.66])disc(E.lit(k2,d),X+q*r,Y+r*.1,r*.17,r*1.25);const g=c.createLinearGradient(X-r,0,X+r,0);g.addColorStop(E.side>.5?1:0,'rgba(30,20,60,.26)');g.addColorStop(.55,'rgba(30,20,60,0)');c.fillStyle=g;c.fillRect(X-r,Y-r,2*r,2.4*r)
-  if(fire>.02){const f=c.createRadialGradient(X,Y+r,0,X,Y+r*.7,r*1.9);f.addColorStop(0,css([255,222,140],.92*fire));f.addColorStop(1,css([255,140,60],.3*fire));c.fillStyle=f;c.fillRect(X-r,Y-r,2*r,2.4*r)}c.restore();shine(X,Y+r*.4,r*2.6,[255,170,80],.34*fire)
-  for(const q of [-1,1])seg(E.lit([90,70,60],d),.35,[X+q*r*.22,Y+r*1.28],[X+q*r*.13,Y+r*1.56]);rect(E.lit([126,84,56],d),X-r*.17,Y+r*1.55,r*.34,r*.24)})
- ground(E.lit([226,190,146],.3),346,5,.8);for(const [x,h,w] of [[158,62,17],[200,88,22],[246,54,17],[352,50,16],[392,76,21],[436,60,18],[476,46,15]])chim(x,360,h,w,x,.2)
- flag('tr',300,282,17,360);for(let i=0;i<22;i++)disc(E.lit([128,140,92],.2),150+i*18+rnd(i)*9,356+rnd(i+1)*3,3.4+2*rnd(i+2),2.6)}
 
 function venice(){const {c,S,lamp}=E,B=341
  ground(E.lit([150,160,176],.66),328,3,1);sea(334,[70,140,146],.24)
@@ -741,7 +721,7 @@ function holland(){const {c,S,lamp}=E,Y=322
  // someone cycling home along the dyke
  {const x=cross(5,430,640),y=349,k=E.lit([44,48,62],.06),r=S.t*3;for(const q of [-5,5]){c.strokeStyle=k;c.lineWidth=.8;c.beginPath();c.arc(x+q,y-3.6,3.6,0,7);c.stroke()}seg(k,.9,[x-5,y-3.6],[x-1.4,y-8.6],[x+3.6,y-8.6],[x+5,y-3.6]);seg(k,.9,[x+3.6,y-8.6],[x+3.4,y-11]);seg(E.lit([60,76,120],.06),1.5,[x-1.6,y-10],[x+1.6,y-7],[x+Math.cos(r)*1.6,y-3.6+Math.sin(r)*1.6]);seg(E.lit([214,82,62],.05),2.7,[x-1.4,y-10.4],[x+.4,y-15.4]);seg(E.lit([214,82,62],.05),1.1,[x+.4,y-14.6],[x+3.4,y-11.4]);disc(E.lit([222,170,134],.05),x+1.2,y-18.4,1.9);lampDot(x+5.6,y-8,1);shine(x+7,y-8,10,[255,240,200],.5*lamp)}}
 
-Object.assign(PLACES,{norway:['Norwegian fjord',norway],cappadocia:['Cappadocia',cappadocia],venice:['Venice',venice],london:['London',london],jerusalem:['Jerusalem',jerusalem],machu:['Machu Picchu',machu],taj:['Taj Mahal',taj],wall:['Great Wall of China',wall],kilimanjaro:['Kilimanjaro',kilimanjaro],rio:['Rio de Janeiro',rio],sydney:['Sydney',sydney],monument:['Monument Valley',monument],halong:['Ha Long Bay',halong],holland:['Dutch windmills',holland]})
+Object.assign(PLACES,{norway:['Norwegian fjord',norway],venice:['Venice',venice],london:['London',london],jerusalem:['Jerusalem',jerusalem],machu:['Machu Picchu',machu],taj:['Taj Mahal',taj],wall:['Great Wall of China',wall],kilimanjaro:['Kilimanjaro',kilimanjaro],rio:['Rio de Janeiro',rio],sydney:['Sydney',sydney],monument:['Monument Valley',monument],halong:['Ha Long Bay',halong],holland:['Dutch windmills',holland]})
 {const n=PLACES.none;delete PLACES.none;PLACES.none=n}
 
 {
@@ -757,12 +737,12 @@ for(const k in PLACES)key('#pl',k,PLACES[k][0],()=>{stop();go(k)})
 for(const k in WX)key('#w',k,EN[k],()=>{w=k})
 const stop=()=>{play=false;$('#p').setAttribute('aria-pressed',false)}
 $('#p').onclick=()=>{play=!play;hour=+H.value;$('#p').setAttribute('aria-pressed',play)};H.oninput=()=>{hour=+H.value;ui()}
-const shots={alps:[[8.3,'clear'],[16.7,'clear']],giza:[[15.4,'clear'],[21,'clear']],paris:[[12,'clear'],[21.04,'clear']],fuji:[[7.3,'clear'],[13,'storm']],santorini:[[11,'clear'],[17.2,'clear']],newyork:[[16.4,'clear'],[20,'clear']],norway:[[10,'clear'],[22,'clear']],cappadocia:[[8,'clear'],[19,'clear']],venice:[[16.5,'clear'],[20,'clear']],london:[[14,'rain'],[21.2,'clear']],jerusalem:[[15,'clear'],[20,'clear']],machu:[[9,'cloudy'],[16.6,'clear']],taj:[[7.2,'clear'],[21,'clear']],wall:[[12,'clear'],[19.5,'clear']],kilimanjaro:[[16.4,'clear'],[20.5,'clear']],rio:[[11,'clear'],[20,'clear']],sydney:[[13,'clear'],[21,'clear']],monument:[[16.5,'clear'],[12,'cloudy']],halong:[[9,'clear'],[19,'clear']],holland:[[12,'clear'],[22,'storm']]}
+const shots={alps:[[8.3,'clear'],[16.7,'clear']],giza:[[15.4,'clear'],[21,'clear']],paris:[[12,'clear'],[21.04,'clear']],fuji:[[7.3,'clear'],[13,'storm']],santorini:[[11,'clear'],[17.2,'clear']],newyork:[[16.4,'clear'],[20,'clear']],norway:[[10,'clear'],[22,'clear']],venice:[[16.5,'clear'],[20,'clear']],london:[[14,'rain'],[21.2,'clear']],jerusalem:[[15,'clear'],[20,'clear']],machu:[[9,'cloudy'],[16.6,'clear']],taj:[[7.2,'clear'],[21,'clear']],wall:[[12,'clear'],[19.5,'clear']],kilimanjaro:[[16.4,'clear'],[20.5,'clear']],rio:[[11,'clear'],[20,'clear']],sydney:[[13,'clear'],[21,'clear']],monument:[[16.5,'clear'],[12,'cloudy']],halong:[[9,'clear'],[19,'clear']],holland:[[12,'clear'],[22,'storm']]}
 const tiles=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){tiles.unobserve(e.target);e.target.paint()}},{rootMargin:'400px'})
 for(const n in shots){const s=document.createElement('section'),t=document.createElement('h3'),r=document.createElement('div');t.textContent=PLACES[n][0];s.append(t,r);$('#g').append(s)
  for(const [h,k] of shots[n]){const b=document.createElement('button'),c=document.createElement('canvas');c.width=640;c.height=360;const hh=String(h|0).padStart(2,0)+':'+String(Math.round(h%1*60)).padStart(2,0);b.append(c,hh+', '+EN[k].toLowerCase());r.append(b);c.paint=()=>{const s0=fresh(k,h,n);if(k=='storm')s0.t=strike(h>20?6:5)+.06;draw(c.getContext('2d'),640,360,h,s0)};q.has('still')?c.paint():tiles.observe(c);b.onclick=()=>{stop();H.value=h;w=k;go(n);ui();$('#tv').scrollIntoView({block:'start'})}}}
 const list=[['The Alps','Switzerland','Snowy peaks above a village','Chalet windows glow','Cable car, snow blowing off the summit'],['Giza','Egypt','The three pyramids and the desert','Floodlit from below','A camel caravan, dust'],['Paris','France','Eiffel Tower with the flag','Golden lights, sparkling on the hour','Flag, rotating beam, tethered balloon'],['Mount Fuji','Japan','Snowcap, pagoda, cherry trees','Pagoda lanterns','Petals, low cloud'],['Santorini','Greece','White houses and blue domes','Lit windows over the sea','Windmill, sailboats, gulls'],['New York','United States','Manhattan across the river','The skyline lights up','Ferry, rooftop beacons'],
-['Norwegian fjord','Norway','Steep cliffs and red cabins','Northern lights','A small ship, a waterfall'],['Cappadocia','Türkiye','Rock chimneys and hot-air balloons','Balloons land and glow','Balloons drifting'],['Venice','Italy','Domes and bell tower on the lagoon','Lamps reflected in the water','Gondolas'],['London','United Kingdom','Big Ben and the Thames','Clock and big wheel lit','Red buses, the wheel, clock hands showing the real time'],['Jerusalem','Israel','Old City walls and the golden dome','Walls lit in amber','Birds'],['Machu Picchu','Peru','Terraces under the green peak','Moonlit terraces, stars','Mist, a llama'],['Taj Mahal','India','White marble and its long pool','Pale in the moonlight, doors lit','Ripples, birds'],['Great Wall of China','China','The wall winding over ridges','Watchtowers lit','Mist between the ridges'],['Kilimanjaro','Tanzania','Savanna, acacias, a snowy summit','Stars and a campfire','Elephants walking'],['Rio de Janeiro','Brazil','Sugarloaf and the statue on its hill','Bay lights, statue lit','Cable car, sailboats'],['Sydney','Australia','Opera House and Harbour Bridge','Sails lit in colour','Ferry, traffic on the bridge'],['Monument Valley','United States','Red sandstone towers','Silhouettes under the stars','Cloud shadows, a tumbleweed'],['Ha Long Bay','Vietnam','Green limestone islands','Lanterns on the boats','Junks with red sails'],['Dutch windmills','Netherlands','Canal and tulip fields','Mill windows lit','Mill sails, a cyclist']]
+['Norwegian fjord','Norway','Steep cliffs and red cabins','Northern lights','A small ship, a waterfall'],['Venice','Italy','Domes and bell tower on the lagoon','Lamps reflected in the water','Gondolas'],['London','United Kingdom','Big Ben and the Thames','Clock and big wheel lit','Red buses, the wheel, clock hands showing the real time'],['Jerusalem','Israel','Old City walls and the golden dome','Walls lit in amber','Birds'],['Machu Picchu','Peru','Terraces under the green peak','Moonlit terraces, stars','Mist, a llama'],['Taj Mahal','India','White marble and its long pool','Pale in the moonlight, doors lit','Ripples, birds'],['Great Wall of China','China','The wall winding over ridges','Watchtowers lit','Mist between the ridges'],['Kilimanjaro','Tanzania','Savanna, acacias, a snowy summit','Stars and a campfire','Elephants walking'],['Rio de Janeiro','Brazil','Sugarloaf and the statue on its hill','Bay lights, statue lit','Cable car, sailboats'],['Sydney','Australia','Opera House and Harbour Bridge','Sails lit in colour','Ferry, traffic on the bridge'],['Monument Valley','United States','Red sandstone towers','Silhouettes under the stars','Cloud shadows, a tumbleweed'],['Ha Long Bay','Vietnam','Green limestone islands','Lanterns on the boats','Junks with red sails'],['Dutch windmills','Netherlands','Canal and tulip fields','Mill windows lit','Mill sails, a cyclist']]
 $('#l').innerHTML=list.map(([a,...r])=>`<tr><th scope="row">${a}</th>${r.map((x,i)=>`<td data-l="${['Flag','By day','After dark','Moves'][i]}">${x}</td>`).join('')}</tr>`).join('')
 const slow=matchMedia('(prefers-reduced-motion: reduce)')
 const frame=()=>draw(cx,1280,720,+H.value,S)

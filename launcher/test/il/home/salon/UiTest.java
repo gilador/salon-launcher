@@ -12,7 +12,7 @@ final class UiTest implements Ui.Host {
     private final Ui ui;
 
     private UiTest(String row) {
-        ui = new Ui(new RowStore(String.join("\n", row.split(""))), this);
+        ui = new Ui(new RowStore(String.join("\n", row.split(""))), new Tour(null, Tour.DEFAULT_MINUTES), this);
         ui.setInstalled(ALL);
         ui.inputs = 3;
     }
@@ -21,6 +21,7 @@ final class UiTest implements Ui.Host {
     @Override public void openInput(int i) { log += "input " + i + ";"; }
     @Override public void openTvSettings() { log += "tv;"; }
     @Override public void cityChosen(int i) { log += "city " + i + ";"; }
+    @Override public void tourChanged() { log += "tour;"; }
     @Override public void rowChanged() { log += "row;"; }
     @Override public void panelOpened(int panel) { log += "panel " + panel + ";"; }
     @Override public void notice(String text) { log += text + ";"; }
@@ -242,6 +243,39 @@ final class UiTest implements Ui.Host {
         All.ok("in the row again", !t.ui.onMenu);
     }
 
+    private static void places(UiTest t) {
+        t.go(Ui.DOWN);
+        t.took();
+        t.ok();
+        eq("places", "panel " + Ui.PLACES + ";", t.took());
+        t.ok();
+        t.go(Ui.LEFT);
+        t.ok();
+        eq("each press is saved, and it stays open", "tour;tour;", t.took());
+        eq("two hidden", Tour.KEYS.length - 2, t.ui.tour.chosen());
+        t.ok();
+        All.ok("pressed again: back in", t.ui.chosen(Ui.PLACES, 1) && !t.ui.chosen(Ui.PLACES, 0));
+        for (int i = 2; i < Tour.KEYS.length; i++) t.ui.tour.toggle(i);
+        t.took();
+        t.ok();
+        eq("the last place stays", "צריך להשאיר לפחות מקום אחד;", t.took());
+        t.ui.back();
+        eq("back from places", Ui.SET_PLACES, t.ui.at);
+        t.go(Ui.DOWN);
+        t.ok();
+        eq("the pace", Ui.PACE, t.ui.panel);
+        eq("opens on ten minutes", 10, Tour.MINUTES[t.ui.at]);
+        t.took();
+        t.go(Ui.DOWN);
+        t.ok();
+        eq("chosen pace", "tour;panel " + Ui.SETTINGS + ";", t.took());
+        eq("an hour", 60, Tour.MINUTES[t.ui.tour.pace]);
+        eq("on its own line", Ui.SET_PACE, t.ui.at);
+        t.ok();
+        t.ui.back();
+        eq("back from the pace", Ui.SETTINGS, t.ui.panel);
+    }
+
     private static void panels() {
         UiTest t = new UiTest("abc");
         t.go(Ui.UP, Ui.LEFT);
@@ -272,6 +306,7 @@ final class UiTest implements Ui.Host {
         eq("next time it opens there", 4, t.ui.at);
         t.ui.back();
         eq("back from cities", Ui.SETTINGS, t.ui.panel);
+        places(t);
         t.ui.back();
         eq("back from settings", Ui.NONE, t.ui.panel);
         t.go(Ui.RIGHT);

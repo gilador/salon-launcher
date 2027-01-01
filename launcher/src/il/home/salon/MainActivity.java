@@ -57,7 +57,7 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
         }
         getWindow().setBackgroundDrawable(null); // the scene covers every pixel
         prefs = getSharedPreferences("home", MODE_PRIVATE);
-        ui = new Ui(new RowStore(prefs.getString("row", null)), this);
+        ui = new Ui(new RowStore(prefs.getString("row", null)), new Tour(prefs.getString("hidden", null), prefs.getInt("minutes", Tour.DEFAULT_MINUTES)), this);
         apps = new Apps(this, this);
         weather = new Weather(prefs, this);
         ui.city = weather.city();
@@ -227,6 +227,10 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
         weather.setCity(i);
     }
 
+    @Override public void tourChanged() {
+        prefs.edit().putString("hidden", ui.tour.saved()).putInt("minutes", Tour.MINUTES[ui.tour.pace]).apply();
+    }
+
     @Override public void rowChanged() {
         prefs.edit().putString("row", ui.store.saved()).apply();
         fillRow();
@@ -296,8 +300,8 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
         if (ui.target != null) s = label(ui.target) + ", " + Panels.action(ui.actions[ui.targetAt]);
         else if (ui.panel == Ui.APPS) s = Panels.title(Ui.APPS) + ", " + (ui.at < ui.apps.size() ? label(ui.apps.get(ui.at)) : "");
         else if (ui.panel == Ui.HDMI) s = ui.at < ports.size() ? ports.get(ui.at).name + " " + ports.get(ui.at).note : Panels.SOURCES;
-        else if (ui.panel == Ui.SETTINGS) s = Panels.setting(ui.at) + (ui.at == Ui.SET_CITY ? ", " + Cities.NAMES[ui.city] : "") + ", " + Panels.CREDIT;
-        else if (ui.panel == Ui.CITIES) s = Panels.title(Ui.CITIES) + ", " + Cities.NAMES[ui.at];
+        else if (ui.panel == Ui.SETTINGS) s = Panels.setting(ui.at) + ", " + Panels.value(ui, ui.at) + ", " + Panels.CREDIT;
+        else if (ui.panel >= Ui.CITIES) s = Panels.title(ui.panel) + ", " + Ui.choices(ui.panel)[ui.at] + (ui.chosen(ui.panel, ui.at) ? ", נבחר" : "");
         else if (ui.onMenu) s = Overlay.menuName(ui.menuAt);
         else if (ui.rowAt < ui.row.size()) s = label(ui.row.get(ui.rowAt)) + (ui.moving ? ", " + Panels.action(Ui.MOVE) + ", " + (ui.rowAt + 1) : "");
         else s = "";

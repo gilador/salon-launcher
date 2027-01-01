@@ -7,8 +7,8 @@ import java.util.List;
 
 /** The panels over the scene: dark glass, the row's type and its ring. Each fades and rises in, and fades out. */
 final class Panels {
-    private static final String[] TITLE = {"", "כל האפליקציות", "HDMI", "הגדרות", "בחירת עיר"};
-    private static final String[] SETTING = {"הגדרות הטלוויזיה", "עיר"};
+    private static final String[] TITLE = {"", "כל האפליקציות", "HDMI", "הגדרות", "עיר למזג האוויר", "מקומות ברקע", "החלפת מקום"};
+    private static final String[] SETTING = {"הגדרות הטלוויזיה", "עיר למזג האוויר", "מקומות ברקע", "החלפת מקום"};
     private static final String[] ACTION = {"הזזה", "הסרה מהשורה", "הוספה לשורה"};
     static final String CREDIT = "מזג אוויר: Open-Meteo.com, רישיון CC BY 4.0", SOURCES = "מקורות הטלוויזיה", HINT = "לחיצה ארוכה על OK להוספה או הסרה";
     private static final float FADE = .06f, NOTICE = 3.2f;
@@ -53,6 +53,11 @@ final class Panels {
 
     static String setting(int i) {
         return SETTING[i];
+    }
+
+    /** What a line of the settings is set to. */
+    static String value(Ui ui, int i) {
+        return i == Ui.SET_CITY ? Cities.NAMES[ui.city] : i == Ui.SET_PLACES ? ui.tour.summary() : i == Ui.SET_PACE ? ui.tour.every() : "";
     }
 
     static String title(int panel) {
@@ -146,7 +151,7 @@ final class Panels {
     private void measure() {
         cols = 1;
         lineH = 5 * q;
-        float w = 36, h;
+        float w = 36, h, gap = 1.5f * q;
         l = 3 * q;
         t = 8.2f * q;
         if (shown == Ui.APPS) {
@@ -164,10 +169,11 @@ final class Panels {
             top = t + 6 * q;
             return;
         }
-        if (shown == Ui.CITIES) {
-            cols = Ui.CITY_COLS;
-            count = Cities.NAMES.length;
-            lineH = 4.4f * q;
+        if (shown >= Ui.CITIES) {
+            cols = Ui.CHOICE_COLS;
+            count = Ui.choices(shown).length;
+            lineH = (shown == Ui.PLACES ? 3.3f : 4.4f) * q; // seven lines of places end above the row
+            if (shown == Ui.PLACES) gap = .8f * q;
             w = 54;
         } else {
             count = shown == Ui.SETTINGS ? Ui.SETTINGS_LINES : Math.max(1, ports.size());
@@ -175,9 +181,9 @@ final class Panels {
         r = l + w * q;
         lineW = (r - l - 4 * q - (cols - 1) * 1.5f * q) / cols;
         pitchX = lineW + 1.5f * q;
-        pitchY = lineH + 1.5f * q;
+        pitchY = lineH + gap;
         top = t + 5.4f * q;
-        h = (count + cols - 1) / cols * pitchY - 1.5f * q + (shown == Ui.SETTINGS ? 3.6f * q : 0);
+        h = (count + cols - 1) / cols * pitchY - gap + (shown == Ui.SETTINGS ? 3.6f * q : 0);
         b = top + h + 2 * q;
     }
 
@@ -224,15 +230,15 @@ final class Panels {
             float x = r - pad() - lineW - i % cols * pitchX, y = i / cols * pitchY, mid = y + lineH / 2;
             look.surface(c, x, y, x + lineW, y + lineH, look.corner, 0xffffff, (i == shownAt ? .16f : .08f) * open);
             String name, note = "";
-            if (shown == Ui.CITIES) {
-                name = Cities.NAMES[i];
-                if (i == ui.city) {
+            if (shown >= Ui.CITIES) {
+                name = Ui.choices(shown)[i];
+                if (ui.chosen(shown, i)) {
                     look.fill.setColor(M.alpha(0xffcc76, open));
                     c.drawCircle(x + 1.7f * q, mid, .45f * q, look.fill);
                 }
             } else if (shown == Ui.SETTINGS) {
                 name = SETTING[i];
-                if (i == Ui.SET_CITY) note = Cities.NAMES[ui.city];
+                note = value(ui, i);
             } else {
                 name = ports.isEmpty() ? SOURCES : ports.get(i).name;
                 if (!ports.isEmpty()) note = ports.get(i).note;

@@ -5,7 +5,7 @@ import android.graphics.Canvas;
 
 /** The national flags, 60 by 40 (Switzerland's is square). Live waves them. */
 final class Cloths {
-    static final int CH = 0, EG = 1, FR = 2, JP = 3, GR = 4, US = 5, NO = 6, TR = 7, IT = 8, GB = 9, IL = 10, PE = 11, IN = 12, CN = 13, TZ = 14, BR = 15, AU = 16, VN = 17, NL = 18;
+    static final int CH = 0, EG = 1, FR = 2, JP = 3, GR = 4, US = 5, NO = 6, IT = 7, GB = 8, IL = 9, PE = 10, IN = 11, CN = 12, TZ = 13, BR = 14, AU = 15, VN = 16, NL = 17;
     /** Pixels per unit of cloth, and the clear rim that softens the edges. */
     static final int SCALE = 2, RIM = 2;
     private static final int WHITE = 0xfffafaf8;
@@ -125,12 +125,6 @@ final class Cloths {
                 bar(WHITE, 0, 15, 60, 10);
                 bar(0xff00205b, 19.1, 0, 5.5, 40);
                 bar(0xff00205b, 0, 17.5, 60, 5);
-                break;
-            case TR:
-                bar(0xffe30a17, 0, 0, 60, 40);
-                b.disc(k(WHITE), 21, 20, 10.5);
-                b.disc(k(0xffe30a17), 23.6, 20, 8.4);
-                star(WHITE, 34.5, 20, 5.4);
                 break;
             case IT:
                 posts(0xff008c45, WHITE, 0xffcd212a);

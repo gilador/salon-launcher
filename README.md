@@ -2,7 +2,7 @@
 
 *[עברית](README.he.md)*
 
-A home screen for Android TV: a cabin on a hill that changes with the hour and the weather, with a different place in the world behind it every hour. No ads, no background services, and one permission: internet, for the weather.
+A home screen for Android TV: a cabin on a hill that changes with the hour and the weather, with a different place in the world behind it every 10 minutes. No ads, no background services, and one permission: internet, for the weather.
 
 ![The home screen, translated and drawn with made-up apps](launcher-on-tv-en.png)
 
@@ -15,6 +15,13 @@ This was made for one living room, so it has limits:
 - **The weather covers 15 cities in Israel**, on Israel time. To add another place, edit `Cities.java`, and the time zone in `Weather.java`
 - **The first six apps** are ones popular in Israel. You can change the row with the remote; the starting list is in `RowStore.java`
 - **It was tested on one TV**, a Xiaomi MiTV-MSSP3 with Android 9. The HDMI menu falls back to the TV app of that model
+
+## Settings
+Under Settings (הגדרות) you can choose:
+
+- **Places in the background** (מקומות ברקע): which ones to show
+- **How often they change** (החלפת מקום): every 5, 10, 15 or 30 minutes, every hour or every 3 hours
+- **The city for the weather** (עיר למזג האוויר)
 
 ## What is here
 - `launcher/`: the app. Plain Java, with no libraries and no Gradle
