@@ -7,8 +7,8 @@ final class Rules {
     /** Its place in Words, after World's four. */
     private static final int SNOW = 4;
     static final long HOUR = 3600000L, DAY = 24 * HOUR;
-    /** The house sleeps from 23:20 until 5:18. */
-    static final float BED = 23 + 20 / 60f, WAKE = 5.3f;
+    /** The lamps go out at 21:00 and the television comes on; the house sleeps from 23:00 until 5:18. */
+    static final float TV = 21, BED = 23, WAKE = 5.3f;
 
     private Rules() {}
 

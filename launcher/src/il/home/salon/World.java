@@ -41,12 +41,13 @@ final class World {
     float sun;
     float grey, clouds, dark, rain, wind, storm;
     float out, flies, play, light, smoke;
-    boolean late;
+    /** After the lamps go out: the television with a bedside lamp in the next room, then one nightlight. */
+    float tv, nightlight;
     double t = 40, air = 40, drift = 40, fall = 40;
     final float[] cloudAlpha = new float[CLOUDS];
     private final float[] cloudRate = new float[CLOUDS];
     private float tr, tg, tb;
-    private float hOut, hFlies, hPlay, hLight, hSmoke;
+    private float hOut, hFlies, hPlay, hLight, hSmoke, hTv, hNightlight;
 
     /** The six palette colours for this frame, and how much of a night it is. */
     final int[] p = new int[6];
@@ -87,6 +88,8 @@ final class World {
         play = hPlay;
         light = hLight;
         smoke = hSmoke;
+        tv = hTv;
+        nightlight = hNightlight;
         palette();
     }
 
@@ -104,11 +107,13 @@ final class World {
         sun = sun(hour, rise, set);
         float dk = sun < 12 ? 1 - M.sm((sun - 6) / 1.4f) : M.sm((sun - 16.2f) / 1.2f);
         boolean cool = !Rules.mild(weather, temp);
-        late = hour >= Rules.BED || hour < Rules.WAKE;
+        boolean late = hour >= Rules.BED || hour < Rules.WAKE;
         hOut = family == Rules.Family.SWINGS ? 1 : 0;
         hFlies = weather == CLEAR ? hOut : 0;
         hPlay = family == Rules.Family.COATS ? 1 : 0;
-        hLight = Math.max(dk, cool ? 1 : 0) * (late ? .22f : 1);
+        hTv = !late && hour >= Rules.TV ? 1 : 0;
+        hNightlight = late ? 1 : 0;
+        hLight = late || hTv > 0 ? 0 : Math.max(dk, cool ? 1 : 0);
         hSmoke = cool || dk > .35f ? (late ? .45f : 1) : 0;
     }
 
@@ -134,6 +139,8 @@ final class World {
         play += (hPlay - play) * eh;
         light += (hLight - light) * eh;
         smoke += (hSmoke - smoke) * eh;
+        tv += (hTv - tv) * eh;
+        nightlight += (hNightlight - nightlight) * eh;
         int w = weather, n = COUNT[w];
         grey += (GREY[w] - grey) * e;
         clouds += (n - clouds) * e;
@@ -172,6 +179,14 @@ final class World {
     float bend(double x) {
         float gust = M.sin(air * 1.15 - x * 7) * .6f + M.sin(air * 2.3 - x * 13) * .25f + M.sin(air * .41 + x * 3) * .35f;
         return wind * wind * .055f + .02f + gust * (.05f + wind * .075f);
+    }
+
+    /** How brightly the television lights the room: each shot of the film has its own level, and the cuts are quick but not abrupt. */
+    static float flicker(double t) {
+        double q = t / 2.3;
+        long n = (long) Math.floor(q);
+        float cut = .55f * M.rnd(n + 91), f = M.sm(((float) (q - n) - cut) / .12f);
+        return .6f + .32f * M.lerp(M.rnd(n + 30), M.rnd(n + 31), f) + .04f * M.sin(t * 5.1) * M.sin(t * 1.3);
     }
 
     static double strike(long n) {

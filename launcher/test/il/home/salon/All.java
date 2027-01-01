@@ -43,6 +43,8 @@ final class All {
         run("Words", WordsTest::run);
         run("Rules", RulesTest::run);
         run("World", WorldTest::run);
+        run("Yard", YardTest::run);
+        run("Pets", PetsTest::run);
         run("Light", LightTest::run);
         run("Weather", WeatherTest::run);
         run("RowStore", RowStoreTest::run);

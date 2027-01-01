@@ -16,7 +16,7 @@ import android.graphics.Shader;
  */
 final class Scene {
     static final float CX = .672f, Z = 1.08f;
-    private static final int WARM = 0xffffcc76;
+    private static final int WARM = 0xffffcc76, TV_LIGHT = 0xff86b4ff, NIGHT_LIGHT = 0xffffa850;
     private static final float[] ROW = {0, .35f, .7f, 1};
 
     private final int W, H;
@@ -26,6 +26,8 @@ final class Scene {
     private final Plants plants;
     private final Sprites sprites;
     private final Backdrop backdrop;
+    private final Yard[] yards = {new Yard(Yard.MILD), new Yard(Yard.COOL)};
+    private final Pets pets = new Pets();
     private boolean ready;
 
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -190,6 +192,8 @@ final class Scene {
 
     void draw(Canvas c) {
         plants.frame(s);
+        for (Yard y : yards) y.at(s.t);
+        pets.at(s.t);
         filters();
         float fl = flash();
         sky(c, fl);
@@ -198,8 +202,11 @@ final class Scene {
         hills(c);
         cabin(c);
         family(c);
-        ballgame(c);
         grandma(c);
+        pets(c, false);
+        children(c, yards[Yard.MILD], s.out);
+        children(c, yards[Yard.COOL], s.play);
+        pets(c, true);
         cypresses(c);
         meadow(c);
         butterflies(c);
@@ -531,21 +538,59 @@ final class Scene {
         window(c, 0, glass, L * .9f, 0);
         window(c, 1, glass, L, .1f);
         window(c, 2, glass, L * .94f, .55f);
-        window(c, 3, glass, L * (s.late ? 2.4f : .8f), 0);
+        window(c, 3, glass, L * .8f, 0);
+        if (s.tv > .01f || s.nightlight > .01f) evening(c);
+        cats(c);
         sprites.draw(c, Sprites.CABIN, housePaint);
         // the door stands open while they are outside
-        float w = 12.8f * (1 - .62f * s.out);
-        if (s.out > .01f) rect(c, -9.4f, -26.4f, 12.8f, 26.4f, house(M.mix(0x4a322c, WARM, L * .55f * s.out + .1f * s.out)));
+        float open = Math.max(s.out, s.play * Math.max(yards[Yard.COOL].door, pets.door)), w = 12.8f * (1 - .62f * open);
+        if (open > .01f) rect(c, -9.4f, -26.4f, 12.8f, 26.4f, house(M.mix(0x4a322c, WARM, L * .55f * open + .1f * open)));
         rect(c, -9.4f, -26.4f, w, 26.4f, house(0x426c68));
         dot(c, -9.4f + w - 2, -13, .9f, house(0xeece78));
         rect(c, 58, -28.5f, 3.2f, 4.4f, M.mix(M.mix(0x5a5046, p[5], .5f * night), WARM, L));
-        float glow = L * Math.max(.22f + .78f * night, s.dark) * (1 - (s.late ? .3f : 0));
+        float glow = L * Math.max(.22f + .78f * night, s.dark);
         if (glow > .03f) {
             for (float[] g : GLOW) {
                 add.setColor(M.alpha(0xffa84d, g[3] * glow));
                 masks.glow(c, g[0], g[1], g[2], add);
             }
         }
+        if (s.tv > .01f) {
+            // the screen's light falls out through the living room windows and onto the grass
+            float a = s.tv * World.flicker(s.t);
+            add.setColor(M.alpha(TV_LIGHT, .34f * a));
+            masks.glow(c, -33, -20, 40, add);
+            add.setColor(M.alpha(TV_LIGHT, .16f * a));
+            masks.glow(c, -64, -24, 24, add);
+            add.setColor(M.alpha(0xffa84d, .2f * s.tv));
+            masks.glow(c, 27, -18, 22, add);
+        }
+        if (s.nightlight > .01f) {
+            add.setColor(M.alpha(0xffa84d, .12f * s.nightlight));
+            masks.glow(c, -36, -18, 26, add);
+        }
+        c.restore();
+    }
+
+    /** With the lamps out: the television in the living room and a bedside lamp next door, later one nightlight. */
+    private void evening(Canvas c) {
+        float tv = s.tv * World.flicker(s.t);
+        pane(c, 0, TV_LIGHT, .3f * tv, -58, -17, 15, .3f * tv);
+        pane(c, 1, TV_LIGHT, .42f * tv, -38, -15, 15, .6f * tv);
+        pane(c, 1, NIGHT_LIGHT, .1f * s.nightlight, -28, -14, 11, .5f * s.nightlight);
+        pane(c, 2, WARM, .2f * s.tv, 27, -16, 12, .75f * s.tv);
+    }
+
+    /** One window lit by a source inside the room: an even wash, and a pool of light around the source. */
+    private void pane(Canvas c, int i, int k, float wash, float x, float y, float r, float pool) {
+        if (wash < .005f) return;
+        float[] g = Sprites.GLASS[i];
+        c.save();
+        c.clipRect(g[0] - .4f, g[1] - .4f, g[0] + g[2] + .4f, g[1] + g[3] + .4f);
+        fill.setColor(M.alpha(k, wash));
+        c.drawRect(g[0] - .4f, g[1] - .4f, g[0] + g[2] + .4f, g[1] + g[3] + .4f, fill);
+        add.setColor(M.alpha(k, pool));
+        masks.glow(c, x, y, r, add);
         c.restore();
     }
 
@@ -553,7 +598,7 @@ final class Scene {
         float[] g = Sprites.GLASS[i];
         float l = M.cl(light), x = g[0], y = g[1], w = g[2], h = g[3];
         rect(c, x - .4f, y - .4f, w + .8f, h + .8f, M.mix(glass, WARM, l));
-        if (who == 0 || l <= .3f || s.late) return;
+        if (who == 0 || l <= .3f) return;
         float X = x - 8 + (float) M.frac(s.t * .035 + who) * (w + 16) * 2.6f;
         if (X < x - 4 || X > x + w + 4) return; // walked out of view
         int k = M.alpha(0x5c3022, .6f * l);
@@ -584,22 +629,13 @@ final class Scene {
         c.translate(CX * 1000 / Z, 0);
         yardPaint.setAlpha(255);
         part(c, Sprites.SWING, sx, ground, yardPaint);
-        int pa = Math.round(o * 255);
         for (int i = 0; i < 2; i++) {
-            float ox = i == 0 ? 2 : 27, ph = i == 0 ? 0 : .7f, v = M.cos(s.t * 1.75 + ph);
-            float a = M.sin(s.t * 1.75 + ph) * .5f * o + (1 - o) * s.bend(.5f + ox * .004f) * .7f;
-            float hx = sx + ox, x = hx + M.sin(a) * 24, y = ground - 33 + M.cos(a) * 24;
+            float hx = sx + (i == 0 ? 2 : 27), a = swing(i), x = hx + M.sin(a) * 24, y = ground - 33 + M.cos(a) * 24;
             seg(c, .6f, rope, hx, ground - 33, x, y);
             c.save();
             c.translate(x, y);
             c.rotate(-a * M.DEG);
             limb(c, 1.6f, wood, -3.4f, 0, 3.4f, 0);
-            if (out) {
-                limb(c, 2.2f, M.alpha(yard(0x3a5480), o), 4.4f, -1, 5.2f + v * 2.6f, 4);
-                if (i == 1) limb(c, 1.8f, M.alpha(yard(Sprites.HAIR[1]), o), -2.4f, -12, -3.6f - v * 1.4f, -7.6f);
-                yardPaint.setAlpha(pa);
-                sprites.draw(c, Sprites.KID1 + i, yardPaint);
-            }
             c.restore();
         }
         limb(c, 1.4f, wood, 113.4f, porch + 7, 113.4f, porch - 27.5f);
@@ -608,8 +644,11 @@ final class Scene {
             return;
         }
         skin = M.alpha(skin, o);
-        // parent, pushing
-        float px = sx - 20, lean = Math.max(0, M.cos(s.t * 1.75 - .5)) * 1.6f;
+        // parent, pushing whoever is on the first swing
+        Yard yard = yards[Yard.MILD];
+        int rider = yard.rider(Yard.SWING_A);
+        yardPaint.setAlpha(Math.round(o * 255));
+        float px = sx - 20, lean = rider < 0 ? 0 : Math.max(0, M.cos(s.t * 1.75 - .5)) * 1.6f * yard.swinging(rider);
         part(c, Sprites.PARENT_LEGS, px, ground, yardPaint);
         limb(c, 5.4f, M.alpha(yard(0xc45c50), o), px + .2f, ground - 11.5f, px + lean * .6f, ground - 19);
         limb(c, 1.8f, skin, px + lean * .6f + 1, ground - 19, px + 6 + lean * 2, ground - 16.5f);
@@ -621,9 +660,6 @@ final class Scene {
         limb(c, 1.6f, sleeve, 45, porch - 14, 48.6f, porch - 11.4f);
         limb(c, 1.6f, sleeve, 48.6f, porch - 11.4f, 49.6f - sip * .5f, porch - 13 - sip);
         dot(c, 50 - sip * .5f, porch - 14 - sip, 1.2f, M.alpha(yard(0xf0ece2), o));
-        // dog
-        limb(c, 1.4f, M.alpha(yard(0xbc8652), o), -61, ground + .8f - 5, -57.6f, ground + .8f - 9.6f + M.sin(s.t * 8) * 1.5f);
-        part(c, Sprites.DOG, -66, ground + .8f, yardPaint);
         // washing line
         float y0 = porch - 24;
         rope = M.alpha(rope, o);
@@ -655,62 +691,331 @@ final class Scene {
         laundry.draw(c, CLOTHS, masks.white, mesh);
     }
 
-    // ---- cool but dry: the children are out in coats, passing a ball
-
-    private static float ax(long m) {
-        return -88 + M.sin(m * 1.7) * 4;
+    /** The angle of a swing, in radians: pushed when somebody is on it, else left to the wind. */
+    private float swing(int seat) {
+        Yard y = yards[Yard.MILD];
+        int i = y.rider(seat);
+        float push = i < 0 ? 0 : y.swinging(i) * M.sm(s.out);
+        return M.sin(s.t * 1.75 + seat * .7f) * .5f * push + (1 - push) * s.bend(.5f + (seat == 0 ? 2 : 27) * .004f) * (i < 0 ? .7f : .2f);
     }
 
-    private static float bx(long m) {
-        return -34 + M.sin(m * 2.3 + 1) * 5;
+    // ---- two sisters and a toddler: Yard says who is where, this dresses and moves them
+
+    private static final float[] SIZE = {1.12f, .92f, .68f};
+    private static final int[] BLOCK_C = {0xffd8584a, 0xfff0c04c, 0xff4c8fd0, 0xff6cb06a, 0xffe58a3c, 0xffa070c0};
+    private static final int[] ICE = {0xffe8503c, 0xffff9a3c, 0xfff06a9c};
+    private static final float[] LIE_X = {0, -2.9f, 3, -1.3f, 1.8f, 4.6f}, LIE_Y = {0, 2.4f, 2, 4.2f, 3.9f, 3.4f};
+
+    /** They are a little larger further down the lawn, nearer to us. */
+    private static float nearer(float y) {
+        return 1 + .12f * (y - Yard.SWING_Y) / 16;
     }
 
-    private static float near(float x) {
-        return M.sm(1 - Math.min(Math.abs(x), 1) / .28f);
-    }
-
-    private void ballgame(Canvas c) {
-        float o = M.sm(s.play);
+    private void children(Canvas c, Yard y, float weather) {
+        float o = M.sm(weather);
         if (o < .02f) return;
-        float g = H * (Land.LEVEL + .062f) / UK;
         c.save();
-        c.scale(UK, UK);
-        c.translate(CX * 1000 / (Z * 1.12f), 0);
-        yardPaint.setAlpha(Math.round(o * 255));
-        // one pass takes 1.9s; every third one is lobbed
-        double q = s.t / 1.9;
-        long n = (long) Math.floor(q);
-        float f = (float) (q - n), m = M.sm(f);
-        boolean right = n % 2 == 0;
-        int dir = right ? 1 : -1;
-        float from = right ? ax(n) : bx(n), to = right ? bx(n + 1) : ax(n + 1), e = 1 - (float) Math.pow(1 - f, 1.5);
-        float ball = from + (to - from) * e + dir * 4 * (1 - 2 * e);
-        float hop = n % 3 == 0 ? M.sin(Math.PI * f) * 17 : Math.abs(M.sin(Math.PI * 2 * f)) * 3.2f * (1 - f * .5f);
-        kid(c, 0, M.lerp(ax(n), ax(n + 1), m), g, near(right ? f : 1 - f), o);
-        kid(c, 1, M.lerp(bx(n), bx(n + 1), m), g, near(right ? 1 - f : f), o);
-        oval(c, ball, g + .6f, 2.4f, .7f, M.alpha(M.mix(s.p[4], 0, .3f), o));
-        c.save();
-        c.translate(ball, g - 2.4f - hop);
-        c.rotate(ball * .35f * M.DEG);
-        sprites.draw(c, Sprites.BALL, yardPaint);
-        c.restore();
+        c.translate(CX * W, H * (Land.LEVEL + .024f));
+        c.scale(U, U);
+        // back to front; the toys lie on their own line of the lawn
+        boolean toys = false;
+        int done = 0;
+        for (int n = 0; n < Yard.KIDS; n++) {
+            int next = -1;
+            for (int i = 0; i < Yard.KIDS; i++) if ((done & 1 << i) == 0 && (next < 0 || y.y[i] < y.y[next])) next = i;
+            done |= 1 << next;
+            if (!toys && y.y[next] > Yard.MAT_Y) {
+                toys(c, y, o);
+                toys = true;
+            }
+            child(c, y, next, o * y.show[next]);
+        }
+        if (!toys) toys(c, y, o);
+        if (y.ball > .01f) {
+            oval(c, y.ballX, 21.6f, 2.7f, .8f, M.alpha(M.mix(s.p[4], 0, .3f), o * y.ball));
+            c.save();
+            c.translate(y.ballX, 21 - 2.7f - y.ballUp);
+            c.rotate(y.ballX * .31f * M.DEG);
+            c.scale(1.12f, 1.12f);
+            yardPaint.setAlpha(Math.round(o * y.ball * 255));
+            sprites.draw(c, Sprites.BALL, yardPaint);
+            c.restore();
+        }
         c.restore();
     }
 
-    private void kid(Canvas c, int i, float x, float g, float kick, float o) {
-        int face = i == 0 ? 1 : -1, k = i + 1, coat = Sprites.COAT[i];
-        float run = (1 - kick) * M.sin(s.t * 8 + k * 2), y = g - Math.abs(run) * .8f, l = s.bend(CX) * 9;
-        int leg = M.alpha(yard(0x3e4660), o), shoe = M.alpha(yard(0x784a34), o);
-        oval(c, x, g + .6f, 5.4f, 1.1f, M.alpha(M.mix(s.p[4], 0, .3f), o));
-        limb(c, 2.5f, leg, x - 1.2f, y - 7, x - 1.6f - run * 2, g - .4f);
-        limb(c, 2.5f, leg, x + 1.2f, y - 7, x + 1.4f + run * 2 + face * kick * 5.4f, g - .4f - kick * 2.6f);
-        dot(c, x - 1.2f - run * 2 + face * .7f, g - .6f, 1.4f, shoe);
-        dot(c, x + 1.8f + run * 2 + face * kick * 5.8f, g - .6f - kick * 2.8f, 1.4f, shoe);
-        limb(c, 2.7f, M.alpha(yard(coat), o), x - face * 1.6f, y - 13.4f, x - face * (4.6f + kick * 1.4f), y - 9.6f - kick * 2);
-        part(c, Sprites.COAT1 + i * 2, x, y, yardPaint);
-        limb(c, 2.7f, M.alpha(yard(M.mix(coat, 0x281e32, .12f)), o), x + face * 1.4f, y - 13.4f, x + face * (4.8f + run * .6f), y - 10.4f - kick * 2.4f);
-        limb(c, 1.6f, M.alpha(yard(Sprites.SCARF[i]), o), x - 1.6f, y - 15.4f, x - 1.6f + l * 2.6f, y - 13.6f + M.sin(s.air * 3 + k) * .7f);
-        part(c, Sprites.HEAD1 + i * 2, x, y, yardPaint);
+    private void child(Canvas c, Yard y, int i, float o) {
+        if (o < .01f) return;
+        int act = y.act[i], clothes = y.mode * 3 + i;
+        boolean cool = y.mode == Yard.COOL, there = y.age[i] >= 0, walks = !there || act == Yard.TAG, rides = there && act <= Yard.SWING_B;
+        float settle = there ? M.sm(y.age[i] / .6f) * M.sm(y.left[i] / .4f) : 0;
+        float gait = (float) s.t * (i == Yard.TODDLER ? 11 : 8.5f) + i * 2, run = walks && y.show[i] >= 1 ? M.sin(gait) : act == Yard.BALL_LEFT || act == Yard.BALL_RIGHT ? .5f * M.sin(gait) : 0;
+        boolean mat = act == Yard.CARS || act == Yard.BLOCKS || act == Yard.TREAT || act == Yard.SNACK;
+        float cheer = act == Yard.BLOCKS && there && y.game > Yard.FALL + .3f ? M.sm((y.game - Yard.FALL - .3f) / .3f) * M.sm((Yard.FALL + Yard.CHEER - y.game) / .4f) : 0;
+        float sit = mat ? settle * (1 - (i == Yard.TODDLER ? 0 : cheer)) : 0, kick = i < 2 ? y.kick[i] : 0;
+        float up = Math.abs(run) * .8f + cheer * Math.abs(M.sin(s.t * 7 + i)) * 2, size = SIZE[i] * nearer(y.y[i]);
+        int sleeve = M.alpha(yard(cool ? M.mix(Sprites.COAT[i], 0x281e32, .12f) : Sprites.SKIN), o), leg = M.alpha(yard(cool || i == Yard.TODDLER ? 0xff46506e : Sprites.SKIN), o);
+        int shoe = M.alpha(yard(0xff784a34), o), hair = M.alpha(yard(Sprites.HAIR[i]), o);
+
+        c.save();
+        c.translate(y.x[i], y.y[i]);
+        if (rides) {
+            // the seat hangs 24 below the bar, and the bar 33 above the grass
+            float a = swing(act) * settle;
+            c.translate(M.sin(a) * 24 * settle, (M.cos(a) * 24 - 33) * settle);
+            c.rotate(-a * M.DEG);
+        } else {
+            oval(c, 0, .6f, 5.2f * size, 1.1f * size, M.alpha(M.mix(s.p[4], 0, .3f), o));
+        }
+        c.scale(size * y.face[i], size);
+        float hip = -(rides ? M.lerp(7, 1.9f, settle) : M.lerp(7, 2, sit)) - up, bend = rides ? settle : sit;
+        float shin = rides ? M.cos(s.t * 1.75 + act * .7f) * 2.6f * y.swinging(i) : 0;
+        for (int e = -1; e <= 1; e += 2) {
+            float stride = e * (1.3f + run * 2.2f) + (e > 0 ? kick * 5.2f : 0), kneeX = M.lerp(e * 1.2f, 4.4f, bend), kneeY = M.lerp(hip * .5f, rides ? -1.4f : -3, bend);
+            float footX = M.lerp(stride, rides ? 5 + shin : 7.4f + e * .5f, bend), footY = M.lerp(-.6f - (e > 0 ? kick * 2.8f : 0) - Math.max(0, e * run) * 1.2f, rides ? 4.2f : -.8f, bend);
+            if (bend < .05f) {
+                limb(c, 2.3f, leg, e * 1.2f, hip, footX, footY);
+            } else {
+                limb(c, 2.3f, leg, e * .8f, hip, kneeX, kneeY);
+                limb(c, 2.1f, leg, kneeX, kneeY, footX, footY);
+            }
+            dot(c, footX + .6f, footY, 1.3f, shoe);
+        }
+
+        // where the hands are
+        float fx = 3 + run * 2.4f, fy = hip - 2.4f, bx = -3 - run * 2.4f, by = hip - 2.4f, bite = 0;
+        boolean eats = there && (act == Yard.TREAT || act == Yard.SNACK), carries = y.carrier == i, drives = act == Yard.CARS && there;
+        if (rides) {
+            fx = M.lerp(fx, 2.4f, settle);
+            fy = M.lerp(fy, hip - 8, settle);
+            bx = M.lerp(bx, 1.4f, settle);
+            by = M.lerp(by, hip - 9, settle);
+        } else if (carries) {
+            fx = 5;
+            bx = 4;
+            fy = by = hip - 5.4f;
+        } else if (eats) {
+            bite = (float) Math.pow(Math.max(0, M.sin(s.t * 1.1 + i * 2)), 4);
+            fx = M.lerp(5, 3.8f, bite);
+            fy = hip - M.lerp(4.4f, 8, bite);
+        } else if (drives) {
+            fx = M.lerp(fx, 6.4f + 2 * M.sin(s.t * 1.6), settle);
+            fy = M.lerp(fy, -3.4f, settle);
+        } else if (act == Yard.BLOCKS && there) {
+            float turn = y.game < 0 || y.game > Yard.FALL ? 0 : handing(y.game, i);
+            fx = M.lerp(4.4f, 6.4f, turn);
+            fy = hip - M.lerp(1.6f, 5 + Math.min(5, y.game / Yard.EACH), turn);
+            bx = M.lerp(1.5f, -4.2f, cheer);
+            by = M.lerp(hip - 1, hip - 14, cheer);
+            fx = M.lerp(fx, 4.2f, cheer);
+            fy = M.lerp(fy, hip - 14, cheer);
+        }
+        // the big one's ponytail and the small one's plaits swing as they go
+        float blow = s.bend(CX) * 5 + run * .8f + up * .5f;
+        if (i == Yard.BIG) limb(c, 1.9f, hair, -3, hip - 11.6f, -5 - Math.abs(run) * .6f - blow * .4f, hip - 7);
+        if (i == Yard.SMALL) {
+            limb(c, 1.5f, hair, -2.9f, hip - 10.4f, -4.4f - blow * .4f, hip - 7.4f);
+            limb(c, 1.5f, hair, 1.2f, hip - 9.2f, 1.6f - blow * .2f, hip - 6.8f);
+        }
+        limb(c, cool ? 2.5f : 1.6f, sleeve, -1.2f, hip - 7, bx, by);
+        yardPaint.setAlpha(Math.round(o * 255));
+        part(c, Sprites.BODY + clothes, 0, hip, yardPaint);
+        if (cool) limb(c, 1.5f, M.alpha(yard(Sprites.SCARF[i]), o), -1.6f, hip - 8.4f, -3 - Math.abs(blow) * 1.2f, hip - 6 + M.sin(s.air * 3 + i) * .6f);
+        part(c, Sprites.HEAD + clothes, 0, hip, yardPaint);
+        limb(c, cool ? 2.5f : 1.6f, sleeve, 1, hip - 7, fx, fy);
+        if (carries) {
+            for (int k = 0; k < 3; k++) treat(c, cool, k, fx + (k - 1) * 2.2f, fy - 1, 1, o);
+        } else if (eats && act == Yard.TREAT && ready(y)) {
+            treat(c, cool, i, fx, fy - .6f, 1 - .75f * M.cl(y.age[i] / 24), o * M.sm(y.left[i] / .5f));
+        } else if (act == Yard.SNACK) {
+            float a = o * (there ? M.sm(y.left[i] / .5f) : 1), px = there ? 3.4f : fx, py = there ? -5.6f : fy - 1;
+            rect(c, px - 1.7f, py - 2, 3.4f, 4.4f, M.alpha(yard(0xfff2c230), a));
+            rect(c, px - 1.7f, py - .6f, 3.4f, 1.3f, M.alpha(yard(0xffd8483a), a));
+        }
+        c.restore();
+    }
+
+    /** Nobody has a treat before it was brought. */
+    private static boolean ready(Yard y) {
+        return y.carrier < 0 && y.act[0] == Yard.TREAT && y.act[1] == Yard.TREAT;
+    }
+
+    /** An ice lolly on a mild day, a biscuit on a cool one. */
+    private void treat(Canvas c, boolean cool, int i, float x, float y, float size, float o) {
+        if (cool) {
+            dot(c, x, y - .8f, .8f + 1.1f * size, M.alpha(yard(0xffc98a4a), o));
+            dot(c, x + .5f, y - 1.2f, .4f, M.alpha(yard(0xff5c3826), o));
+        } else {
+            seg(c, .7f, M.alpha(yard(0xffe8d2a4), o), x, y + .8f, x, y - 1.4f);
+            limb(c, 2, M.alpha(yard(ICE[i]), o), x, y - 1.8f, x, y - 1.8f - 2.8f * size);
+        }
+    }
+
+    /** 1 while this child is putting a block on the tower; they take turns. */
+    private static float handing(float game, int i) {
+        int n = (int) (game / Yard.EACH) + 1;
+        if (n >= Yard.TOWER || (n & 1) == (i == Yard.TODDLER ? 0 : 1)) return 0;
+        float f = game % Yard.EACH / Yard.EACH;
+        return M.sm((f - .3f) / .25f) * (1 - M.sm((f - .85f) / .15f));
+    }
+
+    private void toys(Canvas c, Yard y, float o) {
+        float side = 2.7f, g = y.game;
+        for (int i = 0; i < Yard.TOWER; i++) {
+            float high = 0, lift = 0, turn = 0;
+            if (g >= 0 && g < Yard.FALL) {
+                // the first block is the foot of the tower; each next one is carried up in its turn
+                float f = i == 0 ? 0 : (g - (i - 1) * Yard.EACH) / Yard.EACH;
+                high = M.sm((f - .4f) / .4f);
+                lift = M.sin(Math.PI * M.cl((f - .4f) / .4f)) * 2;
+            } else if (g >= Yard.FALL) {
+                float f = M.cl((g - Yard.FALL) / .75f);
+                high = 1 - f * f;
+                turn = f * 90 * (i % 2 == 0 ? 1 : -1);
+            }
+            float sideways = g >= Yard.FALL ? 1 - M.sm((g - Yard.FALL) / .7f) : high;
+            float x = Yard.TOWER_X + LIE_X[i] * (1 - sideways) + M.sin(i * 2.4) * .3f * high, ground = Yard.MAT_Y + .8f + LIE_Y[i] * (1 - sideways);
+            c.save();
+            c.translate(x, ground - side / 2 - i * side * high - lift);
+            c.rotate(turn);
+            rect(c, -side / 2, -side / 2, side, side, M.alpha(yard(BLOCK_C[i]), o));
+            rect(c, -side / 2, side * .25f, side, side * .25f, M.alpha(yard(M.mix(BLOCK_C[i], 0x281e32, .18f)), o));
+            c.restore();
+        }
+        boolean drives = y.act[Yard.TODDLER] == Yard.CARS && y.age[Yard.TODDLER] >= 0;
+        float hand = drives ? M.sm(y.age[Yard.TODDLER] / .6f) * M.sm(y.left[Yard.TODDLER] / .4f) : 0;
+        car(c, -56 - hand * (.4f + 1.5f * M.sin(s.t * 1.6)), Yard.MAT_Y + 1, 0xffd8483a, o);
+        car(c, -61, Yard.MAT_Y + 4.4f, 0xff3f78c0, o);
+    }
+
+    // ---- two small dogs, blonde and black, and a ginger cat: Pets says what they are up to
+
+    private static final int GINGER = 0xffe08a3c, GINGER_DARK = 0xffb8622a, CREAM = 0xfff8ead2;
+    private static final int[] COAT = {0xffe8c98a, 0xff35323c}, EAR = {0xffcfa45e, 0xff211f27}, COLLAR = {0xffd0506a, 0xffe0b040};
+
+    /** Outdoors on the days the family is; the near ones are drawn over the children, the far ones under. */
+    private void pets(Canvas c, boolean close) {
+        float o = M.sm(Math.max(s.out, s.play));
+        if (o < .02f) return;
+        c.save();
+        c.translate(CX * W, H * (Land.LEVEL + .024f));
+        c.scale(U, U);
+        for (int i = 0; i < Pets.COUNT; i++) {
+            float a = o * pets.show[i];
+            if (pets.y[i] > Yard.MAT_Y != close || a < .01f) continue;
+            float size = nearer(pets.y[i]) * (i == Pets.CAT ? .72f : .86f);
+            c.save();
+            c.translate(pets.x[i], pets.y[i]);
+            oval(c, 0, .4f, 6.4f * size, 1.1f * size, M.alpha(M.mix(s.p[4], 0, .3f), a));
+            c.scale(size * pets.face[i], size);
+            if (i == Pets.CAT) cat(c, a);
+            else dog(c, i, a);
+            c.restore();
+        }
+        c.restore();
+    }
+
+    /** How far into lying, sitting or bowing: in gently, and up again before leaving. */
+    private float pose(int i, int act) {
+        return pets.act[i] != act || pets.age[i] < 0 ? 0 : M.sm(pets.age[i] / .9f) * M.sm(pets.left[i] / .7f);
+    }
+
+    private void dog(Canvas c, int i, float o) {
+        float lie = pose(i, Pets.SLEEP), sit = pose(i, Pets.SIT), bow = pose(i, Pets.BOW), sniff = pose(i, Pets.SNIFF);
+        int coat = M.alpha(yard(COAT[i]), o), ear = M.alpha(yard(EAR[i]), o);
+        boolean chase = pets.act[i] == Pets.CHASE && !(pets.age[i] < 0);
+        float gait = (float) s.t * (chase ? 15 : 10) + i, go = pets.moves(i) && lie + sit + bow + sniff == 0 ? 1 : 0, hop = go * Math.abs(M.sin(gait * .5)) * (chase ? 1.6f : .4f);
+        hop += bow * Math.max(0, M.sin(s.t * 5 + i * 1.5)) * .8f;
+        float breath = lie * .22f * M.sin(s.t * 1.5 + i);
+        float sy = -5.2f + 3 * lie - 1.2f * sit + 2.6f * bow - hop, hy = -5.2f + 3 * lie + 2.6f * sit - .6f * bow - hop, hx = -3.6f + 1.2f * sit;
+        float headX = 6.6f - 1 * sit + .6f * bow - .2f * lie, headY = sy - 3.8f + 3.9f * lie - .6f * sit + sniff * (6 + .5f * M.sin(s.t * 6)) + bow * 1.2f;
+        float wag = M.sin(s.t * (bow > 0 ? 17 : 9) + i) * (1 - lie) * (1.5f + bow);
+        limb(c, 1.5f, coat, hx - 1.9f, hy - .4f, hx - 4.4f - lie * .8f, hy - 3.4f * (1 - lie) + 1.5f * lie + wag);
+        float stand = 1 - lie;
+        for (int e = -1; e <= 1; e += 2) {
+            float step = go * M.sin(gait + (e > 0 ? 0 : 2.6)) * 2;
+            limb(c, 1.5f, coat, hx + e * .7f, hy, hx + e * .7f - step * stand + 1.6f * sit + 2 * lie, -.7f);
+            limb(c, 1.5f, coat, 3.4f + e * .7f, sy, 3.4f + e * .7f + step * stand + (2.6f + e * .5f) * bow + 2.8f * lie, -.7f);
+        }
+        limb(c, 4.5f + breath, coat, hx, hy, 3.4f, sy);
+        limb(c, 3, coat, 3.9f, sy - .4f, headX - .6f, headY + .8f);
+        limb(c, .8f, M.alpha(yard(COLLAR[i]), o), headX - 2.6f, headY + 1.2f, headX - .9f, headY + 2.5f);
+        dot(c, headX, headY, 2.3f, coat);
+        limb(c, 1.9f, coat, headX + 1, headY + .6f, headX + 2.3f, headY + .9f);
+        dot(c, headX + 3.1f, headY + .5f, .6f, M.alpha(yard(0xff1c1a20), o));
+        if (lie < .5f) dot(c, headX + .9f, headY - .5f, .4f, M.alpha(yard(i == Pets.BLACK ? 0xffd8c8a8 : 0xff2a2226), o));
+        limb(c, 1.7f, ear, headX - 1, headY - 1, headX - 1.6f - hop * .5f, headY + 1.3f - hop * .6f);
+    }
+
+    private void cat(Canvas c, float o) {
+        int i = Pets.CAT;
+        float lie = pose(i, Pets.SLEEP), sit = Math.max(pose(i, Pets.SIT), pose(i, Pets.WASH)), stalk = pose(i, Pets.STALK), wash = pose(i, Pets.WASH) * M.sm(M.sin(s.t * .5) * 3);
+        float leap = stalk > 0 ? M.cl((pets.age[i] - Pets.LEAP) / .6f) : 0, air = M.sin(Math.PI * leap) * 6;
+        // low in the grass, a wiggle, then the jump
+        float crouch = stalk * (leap > 0 ? 1 - M.sm(leap * 4) : 1), ready = crouch * M.sm((pets.age[i] - Pets.LEAP + 3) / .5f);
+        int coat = M.alpha(yard(GINGER), o), dark = M.alpha(yard(GINGER_DARK), o), cream = M.alpha(yard(CREAM), o);
+        float go = pets.moves(i) ? 1 : 0, gait = (float) s.t * 8;
+        float sy = -4.8f + 2.9f * lie - 1.4f * sit + 2.2f * crouch - air, hy = -4.8f + 2.9f * lie + 2.7f * sit + 1.9f * crouch - air, hx = -3.8f + 1.8f * sit + ready * M.sin(s.t * 14) * .5f;
+        float headX = 5.8f - 1.4f * sit - .8f * lie, headY = sy - 2.8f + 2.6f * lie - .8f * sit + 1.4f * crouch;
+        // a long tail: up when walking, round the body when asleep
+        float sway = M.sin(s.t * 1.9) * (1 - lie) * 1.3f, tx = hx - 4.2f + 2 * lie, ty = hy - 1.5f + 2.2f * lie + 2.2f * sit;
+        limb(c, 1.2f, coat, hx - 1, hy, tx, ty);
+        limb(c, 1.1f, dark, tx, ty, tx - (1 - lie) * (1.6f + 1.4f * sit) + 3.5f * lie + sway, ty - 4.6f * (1 - lie) * (1 - sit) * (1 - crouch) + .6f * lie);
+        for (int e = -1; e <= 1; e += 2) {
+            float step = go * M.sin(gait + (e > 0 ? 0 : 2.8)) * 1.7f, paw = -.5f - air;
+            limb(c, 1.1f, coat, hx + e * .6f, hy, hx + e * .6f - step + 1.4f * sit + 1.6f * lie - 2.4f * (air > 0 ? 1 : 0), paw);
+            float lick = e > 0 ? wash : 0, px = 3.6f + e * .6f + step + 1.8f * lie + 2 * (air > 0 ? 1 : 0);
+            limb(c, 1.1f, coat, 3.4f + e * .6f, sy, M.lerp(px, headX + 1.5f, lick), M.lerp(paw, headY + 1 + M.sin(s.t * 7) * .7f, lick));
+        }
+        limb(c, 3.3f + .2f * lie * M.sin(s.t * 1.7), coat, hx, hy, 3.2f, sy);
+        for (int k = 0; k < 3; k++) {
+            float f = .2f + k * .28f, x = M.lerp(hx, 3.2f, f), y = M.lerp(hy, sy, f);
+            seg(c, .6f, dark, x, y - 1.6f, x - .3f, y - .1f);
+        }
+        catHead(c, headX, headY, wash * .5f, coat, dark, cream, lie > .5f ? 0 : M.alpha(yard(0xff2c3a24), o));
+    }
+
+    private void catHead(Canvas c, float x, float y, float nod, int coat, int dark, int cream, int eye) {
+        y += nod;
+        limb(c, .9f, dark, x - 1.1f, y - 1.3f, x - 1.4f, y - 2.5f);
+        limb(c, .9f, dark, x + .9f, y - 1.4f, x + 1.3f, y - 2.5f);
+        dot(c, x, y, 2, coat);
+        dot(c, x + 1, y + .8f, .9f, cream);
+        if (eye == 0) return;
+        dot(c, x + .1f, y - .2f, .35f, eye);
+        dot(c, x + 1.4f, y - .3f, .35f, eye);
+    }
+
+    /** Sitting on the sill, behind the bars of the window. In bad weather and after dark it has no reason to go out. */
+    private void cats(Canvas c) {
+        float indoors = 1 - M.sm(Math.max(s.out, s.play));
+        for (int w = 0; w < 2; w++) {
+            float o = pets.sill[w];
+            // on a day indoors it sits there also while it would have been outside
+            if (w == 0) o = Math.max(o, indoors * (1 - Math.max(pets.sill[1], pets.away)));
+            if (o < .02f) continue;
+            float gloom = .2f + .55f * s.night * (1 - s.light), x = w == 0 ? -37.6f : 20.4f, y = -13.4f;
+            int coat = M.alpha(M.mix(GINGER, 0xff1a1c30, gloom), o), dark = M.alpha(M.mix(GINGER_DARK, 0xff1a1c30, gloom), o), cream = M.alpha(M.mix(CREAM, 0xff1a1c30, gloom), o);
+            // it follows something outside with its head, and the tail keeps time
+            float look = M.sm(M.sin(s.t * .37) * 2 + .5f) * 1.6f - .6f;
+            limb(c, 3.8f, coat, x, y - 1.6f, x + .3f, y - 4);
+            dot(c, x + .6f, y - 3.6f, 1, cream);
+            limb(c, 1.1f, dark, x - 1.6f, y - .6f, x - 3.4f, y - 1 - M.sm(M.sin(s.t * 1.3)) * 1.8f);
+            c.save();
+            c.translate(x + .2f + look * .4f, y - 7);
+            c.scale(look < .2f ? -1 : 1, 1);
+            catHead(c, 0, 0, 0, coat, dark, cream, M.alpha(0xff26301e, o));
+            c.restore();
+        }
+    }
+
+    private void car(Canvas c, float x, float y, int k, float o) {
+        int body = M.alpha(yard(k), o), wheel = M.alpha(yard(0xff2c2a34), o);
+        rect(c, x - 2.7f, y - 2.3f, 5.4f, 1.6f, body);
+        rect(c, x - 1.4f, y - 3.6f, 2.9f, 1.4f, body);
+        rect(c, x - .9f, y - 3.2f, 1.9f, .9f, M.alpha(yard(0xffcfe6ee), o));
+        dot(c, x - 1.6f, y - .7f, .8f, wheel);
+        dot(c, x + 1.6f, y - .7f, .8f, wheel);
     }
 
     /** She keeps an eye on them from the porch, with a steaming mug. */

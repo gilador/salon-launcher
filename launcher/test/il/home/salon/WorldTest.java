@@ -34,6 +34,13 @@ final class WorldTest {
         return at(condition, family, temp, 12, 6.65f, 16.75f);
     }
 
+    private static void lamps(String what, int condition, float hour, float light, float tv, float nightlight) {
+        World w = at(condition, INSIDE, 12, hour, 6.65f, 16.75f);
+        eq(what + " lamps", light, w.light);
+        eq(what + " television", tv, w.tv);
+        eq(what + " nightlight", nightlight, w.nightlight);
+    }
+
     static void run() {
         for (float[] d : DAYS) {
             for (int c = 0; c < 4; c++) {
@@ -69,9 +76,18 @@ final class WorldTest {
         eq("fire when the temperature is unknown", 1f, noon(World.CLEAR, INSIDE, Float.NaN).smoke);
         eq("fire after dark in summer", 1f, at(World.CLEAR, INSIDE, 28, 21.5f, 5.55f, 19.8f).smoke);
         eq("no fire on a summer morning before eight", 0f, at(World.CLEAR, INSIDE, 25, 7.5f, 5.55f, 19.8f).smoke);
-        for (int c = 0; c < 4; c++) eq("house light at night, " + c, 1f, at(c, INSIDE, 12, 21, 6.65f, 16.75f).light);
-        eq("23:19", 1f, at(0, INSIDE, 12, 23 + 19 / 60f, 6.65f, 16.75f).light);
-        near("23:20", .22, at(0, INSIDE, 12, 23 + 20 / 60f, 6.65f, 16.75f).light, .001);
+        float minute = 1 / 60f;
+        for (int c = 0; c < 4; c++) {
+            lamps("20:59, " + c, c, 21 - minute, 1, 0, 0);
+            lamps("21:00, " + c, c, 21, 0, 1, 0);
+            lamps("22:59, " + c, c, 23 - minute, 0, 1, 0);
+            lamps("23:00, " + c, c, 23, 0, 0, 1);
+            lamps("midnight, " + c, c, 0, 0, 0, 1);
+            lamps("5:17, " + c, c, 5.28f, 0, 0, 1);
+            lamps("5:18, " + c, c, 5.3f, 1, 0, 0);
+        }
+        eq("television on a summer evening", 1f, at(World.CLEAR, INSIDE, 28, 21, 5.55f, 19.8f).tv);
+        for (double t = 0; t < 120; t += .1) ok("television never goes black or glares", World.flicker(t) >= .5f && World.flicker(t) <= 1);
 
         World w = noon(World.CLEAR, SWINGS, 20);
         w.set(World.STORM, INSIDE, 9, 6.65f, 16.75f);
