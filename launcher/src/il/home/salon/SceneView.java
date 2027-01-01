@@ -258,6 +258,7 @@ final class SceneView extends View implements Choreographer.FrameCallback {
             listener.minute();
         }
         world.step(dt);
+        overlay.setPlace(scene.showing());
         overlay.step(dt);
         panels.step(dt);
         invalidate(); // drawn later in this same refresh

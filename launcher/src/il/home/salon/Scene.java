@@ -160,6 +160,11 @@ final class Scene {
         return b * plants.all.length / BANDS;
     }
 
+    /** The distant place in view, or -1. */
+    int showing() {
+        return backdrop.showing();
+    }
+
     boolean ready() {
         return ready;
     }

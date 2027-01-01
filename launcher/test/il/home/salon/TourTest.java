@@ -14,6 +14,7 @@ final class TourTest {
     static void run() {
         int n = Tour.KEYS.length;
         eq("a name for each", n, Tour.NAMES.length);
+        eq("a caption for each", n, Tour.CAPTIONS.length);
         eq("no place twice", n, new HashSet<String>(java.util.Arrays.asList(Tour.KEYS)).size());
         eq("a name for each pace", Tour.MINUTES.length, Tour.PACES.length);
         for (int m : Tour.MINUTES) eq(m + " minutes divide a day", 0, 24 * 60 % m);

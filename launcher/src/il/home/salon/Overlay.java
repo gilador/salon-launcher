@@ -28,6 +28,9 @@ final class Overlay {
     private Bitmap info, menu;
     private String clock = "", date = "", condition = "", temp = "";
     private float lift;
+    /** The place to name, the one named now, and how far its name has faded in. */
+    private int place = -1, named = -1;
+    private float naming;
 
     Overlay(Ui ui, List<App> row, Look look) {
         this.ui = ui;
@@ -57,7 +60,7 @@ final class Overlay {
 
     /** For a screen reader. */
     String spoken() {
-        return clock + ", " + date + (temp.isEmpty() ? "" : ", " + temp) + (condition.isEmpty() ? "" : ", " + condition);
+        return clock + ", " + date + (temp.isEmpty() ? "" : ", " + temp) + (condition.isEmpty() ? "" : ", " + condition) + (place < 0 ? "" : ", " + Tour.CAPTIONS[place]);
     }
 
     static String menuName(int fromRight) {
@@ -82,7 +85,14 @@ final class Overlay {
         if (info != null) bakeInfo();
     }
 
+    void setPlace(int i) {
+        place = i;
+    }
+
     void step(float dt) {
+        // one name goes and the next comes in the time the view takes to change
+        naming = M.cl(naming + (named == place ? dt : -dt) * 2 / Backdrop.ARRIVE);
+        if (naming == 0) named = place;
         lift = Look.ease(lift, ui.moving ? 1 : 0, dt, .07f);
         for (int i = 0; i < row.size(); i++) {
             App app = row.get(i);
@@ -173,6 +183,7 @@ final class Overlay {
         image.setAlpha(Math.round(255 * a));
         c.drawBitmap(info, null, infoBox, image);
         c.drawBitmap(menu, null, menuBox, image);
+        if (named >= 0) look.text(c, look.plain, Tour.CAPTIONS[named], 5 * q, look.H - 2 * q, 1.3f, Paint.Align.LEFT, .7f * naming * a);
         float up = -lift * .9f * q;
         int focused = ui.onMenu ? -1 : ui.rowAt;
         for (int i = 0; i < row.size(); i++) if (i != focused) tile(c, i, 0, a);

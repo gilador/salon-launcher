@@ -20,7 +20,8 @@ import android.util.Log;
 final class Backdrop {
     /** Nothing in a place reaches higher than this, except what it draws on the sky itself. */
     private static final double TOP = 112;
-    private static final float ARRIVE = 2.5f, RELIGHT = 1.2f;
+    static final float ARRIVE = 2.5f;
+    private static final float RELIGHT = 1.2f;
 
     /** A place as painted at one moment, with its flag and its moving pieces. */
     static final class Picture {
@@ -86,6 +87,11 @@ final class Backdrop {
         if (thread != null) thread.quitSafely();
         thread = null;
         worker = null;
+    }
+
+    /** The place in the newest picture, or -1 when there is none. */
+    int showing() {
+        return now == null ? -1 : now.index;
     }
 
     // ---- painting
