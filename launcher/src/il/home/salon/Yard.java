@@ -28,10 +28,10 @@ final class Yard {
 
     /** Start second and activity, in turn: the sister who fetches, the other sister, the toddler, father, mother, grandmother. */
     private static final int[][][] SCRIPT = {
-        {{18, SWING_A, 106, INSIDE, 121, TREAT, 152, BALL_LEFT, 202, SWING_A, 272, LUNCH, 300, BALL_LEFT, 332, TAG},
+        {{18, SWING_A, 62, CARS, 106, INSIDE, 121, TREAT, 152, BALL_LEFT, 202, SWING_A, 272, LUNCH, 300, BALL_LEFT, 332, TAG},
          {18, SWING_B, 62, BLOCKS, 126, TREAT, 152, BALL_RIGHT, 202, SWING_B, 272, LUNCH, 300, BALL_RIGHT, 332, TAG},
          {18, CARS, 66, BLOCKS, 126, TREAT, 154, SWING_A, 200, INSIDE, 214, SNACK, 238, CARS, 272, LUNCH, 300, BLOCKS, 332, TAG},
-         {62, WATER, 144, PUSH, 203, RAKE, 300, INSIDE, 338, PUSH},
+         {64, RAKE, 108, WATER, 152, PUSH, 272, RAKE, 300, INSIDE, 338, PUSH},
          {274, LUNCH, 300, BLOCKS, 332, INSIDE},
          {20, INSIDE, 62, HANG, 112, KNIT, 200, INSIDE, 268, TAKE, 300, PORCH}},
         {{18, BALL_LEFT, 100, INSIDE, 115, TREAT, 146, BLOCKS, 182, BALL_LEFT, 252, LUNCH, 280, BALL_LEFT, 314, TAG},
@@ -89,8 +89,9 @@ final class Yard {
                 break;
             }
             case PUSH: px = -150; py = SWING_Y; break;
-            case WATER: px = 14 + on * 9 * M.sin(t * .16); py = 20; break;
-            case RAKE: px = -138 + on * 6 * M.sin(t * .11); py = 18; break;
+            // under the swings, while nobody is on them
+            case WATER: px = -93 + on * 5 * M.sin(t * .2); py = 9; break;
+            case RAKE: px = mode == MILD ? -110 + on * 9 * M.sin(t * .2) : -136 + on * 5 * M.sin(t * .11); py = 9; break;
             case PORCH: case KNIT: px = PORCH_X; py = PORCH_Y; break;
             case HANG: case TAKE: {
                 // along the line, from one piece of washing to the next
@@ -161,7 +162,7 @@ final class Yard {
                 spot(i, to, t, to == HANG || to == TAKE ? 1 : M.sm(age[i] / 2.5f));
                 x[i] = spot[0];
                 y[i] = spot[1];
-                face[i] = to == BALL_RIGHT || to == CARS || to == RAKE || i != TODDLER && (to == BLOCKS || (to == TREAT || to == LUNCH) && (i == helper || i == MOTHER)) ? -1 : 1;
+                face[i] = to == BALL_RIGHT || to == CARS && i == TODDLER || to == RAKE || to == WATER || i != TODDLER && (to == BLOCKS || (to == TREAT || to == LUNCH) && (i == helper || i == MOTHER)) ? -1 : 1;
                 if (to == LUNCH && from == INSIDE && age[i] < 2) carrier = i;
                 if (to == TAG) {
                     float here = x[i];

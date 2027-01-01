@@ -16,13 +16,16 @@ final class Pets {
     private static final float[][] DOG = {
         {0, SLEEP, 30, 9}, {98, SNIFF, 62, 13}, {106, BOW, 52, 14}, {113, CHASE, 52, 14}, {134, SIT, -10, 15},
         {154, SLEEP, 50, 17}, {258, SNIFF, 92, 15}, {266, CHASE, 52, 14}, {284, BOW, 40, 15}, {291, SLEEP, 30, 9}};
-    /** It sleeps on the roof by the warm chimney, and on the porch roof. */
+    /** Most of the day it sleeps: on the porch roof, and on the roof just below the warm chimney. */
+    static final float ROOF_X = -27, ROOF_Y = -56;
     private static final float[][] CATTY = {
-        {84, WASH, 14, 6}, {118, STALK, 60, 17}, {146, SIT, 70, 3}, {154, HOP, 62, -32.6f}, {158, SIT, 45, -36.6f}, {163, HOP, 24, -63.5f},
-        {168, SLEEP, -13, -64.3f}, {250, SIT, 22, -63.6f}, {256, HOP, 45, -36.6f}, {260, SLEEP, 57, -33.8f}, {330, HOP, 72, 5},
-        {336, WOOL, 61, 6}, {374, SIT, -20, 19}, {402, HOME, 0, 1}};
+        {30, WASH, 14, 6}, {56, SIT, 70, 3}, {64, HOP, 62, -32.6f}, {68, SLEEP, 57, -33.8f},
+        {150, SIT, 45, -36.6f}, {155, HOP, 24, -63.5f}, {160, SIT, -13, -64.3f}, {168, SLEEP, ROOF_X, ROOF_Y},
+        {326, SIT, -13, -64.3f}, {333, SIT, 22, -63.6f}, {340, HOP, 45, -36.6f}, {344, HOP, 72, 5},
+        {350, WOOL, 61, 6}, {386, STALK, 60, 17}, {412, SIT, 70, 3}, {420, HOP, 62, -32.6f}, {424, SLEEP, 57, -33.8f},
+        {470, HOP, 72, 5}, {476, HOME, 0, 1}};
     /** At the living room window until STEP_OUT, and at the other one after coming home. */
-    private static final float STEP_OUT = 78, BACK = 418, LEAVE = 512;
+    private static final float STEP_OUT = 24, BACK = 492, LEAVE = 512;
     /** When the cat leaps, seconds into the stalking. */
     static final float LEAP = 11, JUMP = 9;
     /** The ball of wool on the grass below the rocking chair. */

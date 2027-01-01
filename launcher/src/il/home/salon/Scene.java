@@ -875,7 +875,7 @@ final class Scene {
             rect(c, px - 1.7f, py - .6f, 3.4f, 1.3f, M.alpha(yard(0xffd8483a), a));
         }
         c.restore();
-        if (act == Yard.WATER && there) hose(c, y.x[i] + 5.2f * size, y.y[i] + (hip - 3.4f) * size, y.y[i], o * settle);
+        if (act == Yard.WATER && there) hose(c, y.x[i] - 5.2f * size, y.y[i] + (hip - 3.4f) * size, y.y[i], o * settle);
     }
 
     private void basket(Canvas c, float x, float y, boolean full, float o) {
@@ -910,21 +910,21 @@ final class Scene {
         }
     }
 
-    /** The garden hose comes from the wall of the house; the water falls in an arc and sways a little. */
+    /** The garden hose comes from the side of the house; the water falls in an arc under the swings and sways a little. */
     private void hose(Canvas c, float x, float y, float ground, float o) {
         path.rewind();
-        path.moveTo(33, .5f);
-        path.cubicTo(37, 14, x + 16, ground + 2.5f, x + 2, ground + 1.5f);
-        path.quadTo(x - 6, ground - 1, x, y);
+        path.moveTo(-74, -3);
+        path.cubicTo(-70, 12, x + 16, ground + 4, x + 8, ground + 1.5f);
+        path.quadTo(x + 2, ground - 1, x, y);
         line.setColor(M.alpha(yard(0xff3c9a6c), o));
         line.setStrokeWidth(.9f);
         c.drawPath(path, line);
-        seg(c, 1.3f, M.alpha(yard(0xffe0b040), o), x - .4f, y + .1f, x + 1.8f, y - .7f);
+        seg(c, 1.3f, M.alpha(yard(0xffe0b040), o), x + .4f, y + .1f, x - 1.8f, y - .7f);
         int drop = M.alpha(M.mix(0xffd8f0fa, s.p[4], .15f), .75f * o);
         float reach = 26 + 5 * M.sin(s.t * .7) + s.wind * 2;
         for (int i = 0; i < 34; i++) {
             float f = (float) M.frac(s.t * 1.15 + i / 34.0), spread = (Live.rnd(i) - .5f) * f;
-            dot(c, x + 1.8f + f * (reach + spread * 4), y - .7f - 24 * f * (1 - f) + f * f * (ground - y) + spread * 4, .45f + .35f * f, drop);
+            dot(c, x - 1.8f - f * (reach + spread * 4), y - .7f - 24 * f * (1 - f) + f * f * (ground - y) + spread * 4, .45f + .35f * f, drop);
         }
     }
 
@@ -1057,9 +1057,10 @@ final class Scene {
             rect(c, -side / 2, side * .25f, side, side * .25f, M.alpha(yard(M.mix(BLOCK_C[i], 0x281e32, .18f)), o));
             c.restore();
         }
-        boolean drives = y.act[Yard.TODDLER] == Yard.CARS && y.age[Yard.TODDLER] >= 0;
-        float hand = drives ? M.sm(y.age[Yard.TODDLER] / .6f) * M.sm(y.left[Yard.TODDLER] / .4f) : 0;
-        car(c, -56 - hand * (.4f + 1.5f * M.sin(s.t * 1.6)), Yard.MAT_Y + 1, 0xffd8483a, o);
+        // the toddler pushes it from the right, a sister from the left
+        float hand = 0;
+        for (int i = 0; i < Yard.KIDS; i++) if (y.act[i] == Yard.CARS && y.age[i] >= 0) hand += (i == Yard.TODDLER ? -1 : 1) * M.sm(y.age[i] / .6f) * M.sm(y.left[i] / .4f);
+        car(c, -56 + hand * (.4f + 1.5f * M.sin(s.t * 1.6)), Yard.MAT_Y + 1, 0xffd8483a, o);
         car(c, -61, Yard.MAT_Y + 4.4f, 0xff3f78c0, o);
     }
 
@@ -1070,12 +1071,19 @@ final class Scene {
 
     /** Outdoors on the days the family is; the near ones are drawn over the children, the far ones under. */
     private void pets(Canvas c, boolean close) {
-        float o = M.sm(Math.max(s.out, s.play));
-        if (o < .02f) return;
+        float o = M.sm(Math.max(s.out, s.play)), roofs = close ? 0 : (1 - o) * (1 - wet());
+        if (o < .02f && roofs < .02f) return;
         c.save();
         c.translate(CX * W, H * (Land.LEVEL + .024f));
         c.scale(U, U);
-        for (int i = 0; i < Pets.COUNT; i++) {
+        if (roofs > .02f) { // a dry night, or a dry day with nobody out
+            c.save();
+            c.translate(Pets.ROOF_X, Pets.ROOF_Y);
+            c.scale(.84f, .84f);
+            curl(c, 1, roofs);
+            c.restore();
+        }
+        if (o > .02f) for (int i = 0; i < Pets.COUNT; i++) {
             float a = o * pets.show[i];
             boolean roof = pets.y[i] < -2;
             if (pets.y[i] > Yard.MAT_Y != close || a < .01f) continue;
@@ -1123,6 +1131,18 @@ final class Scene {
         limb(c, 1.7f, ear, headX - 1, headY - 1, headX - 1.6f - hop * .5f, headY + 1.3f - hop * .6f);
     }
 
+    private float wet() {
+        return M.sm(s.rain * 4);
+    }
+
+    private void curl(Canvas c, float in, float o) {
+        yardPaint.setAlpha(Math.round(o * 255));
+        c.save();
+        c.scale(1.06f - .06f * in, 1.25f - .25f * in + .03f * M.sin(s.t * 1.6));
+        sprites.draw(c, Sprites.CAT_CURL, yardPaint);
+        c.restore();
+    }
+
     private void cat(Canvas c, float o) {
         int i = Pets.CAT;
         float lie = pose(i, Pets.SLEEP), sit = Math.max(pose(i, Pets.SIT), pose(i, Pets.WASH)), stalk = pose(i, Pets.STALK), play = pose(i, Pets.WOOL);
@@ -1130,11 +1150,7 @@ final class Scene {
         yardPaint.setAlpha(Math.round(o * 255));
         int coat = M.alpha(yard(GINGER), o), dark = M.alpha(yard(GINGER_DARK), o), paw = M.alpha(yard(0xfffbf1de), o);
         if (lie > .5f) { // curled up, breathing
-            float in = M.sm(lie * 2 - 1);
-            c.save();
-            c.scale(1.06f - .06f * in, 1.25f - .25f * in + .03f * M.sin(s.t * 1.6));
-            sprites.draw(c, Sprites.CAT_CURL, yardPaint);
-            c.restore();
+            curl(c, M.sm(lie * 2 - 1), o);
             return;
         }
         float look = M.sin(s.t * .6) * .5f;
@@ -1197,13 +1213,13 @@ final class Scene {
         }
     }
 
-    /** Sitting on the sill, behind the bars of the window. In bad weather and after dark it has no reason to go out. */
+    /** Sitting on the sill, behind the bars of the window. In the rain it stays there; on dry nights it sleeps on the roof. */
     private void cats(Canvas c) {
-        float indoors = 1 - M.sm(Math.max(s.out, s.play));
+        float outdoors = M.sm(Math.max(s.out, s.play)), wet = wet();
         for (int w = 0; w < 2; w++) {
-            float o = pets.sill[w];
+            float o = pets.sill[w] * Math.max(outdoors, wet);
             // on a day indoors it sits there also while it would have been outside
-            if (w == 0) o = Math.max(o, indoors * (1 - Math.max(pets.sill[1], pets.away)));
+            if (w == 0) o = Math.max(o, (1 - outdoors) * wet * (1 - Math.max(pets.sill[1], pets.away)));
             if (o < .02f) continue;
             float gloom = .12f + .55f * s.night * (1 - s.light), x = w == 0 ? -37 : 21, y = -13.2f;
             sillKey = tintTowards(sillPaint, 0xff1a1c30, gloom, sillKey);
