@@ -20,13 +20,13 @@ final class Pets {
     private static final float[][] CATTY = {
         {84, WASH, 14, 6}, {118, STALK, 60, 17}, {146, SIT, 70, 3}, {154, HOP, 62, -32.6f}, {158, SIT, 45, -36.6f}, {163, HOP, 24, -63.5f},
         {168, SLEEP, -13, -64.3f}, {250, SIT, 22, -63.6f}, {256, HOP, 45, -36.6f}, {260, SLEEP, 57, -33.8f}, {330, HOP, 72, 5},
-        {336, WOOL, 98, 11}, {374, SIT, -20, 19}, {402, HOME, 0, 1}};
+        {336, WOOL, 61, 6}, {374, SIT, -20, 19}, {402, HOME, 0, 1}};
     /** At the living room window until STEP_OUT, and at the other one after coming home. */
     private static final float STEP_OUT = 78, BACK = 418, LEAVE = 512;
     /** When the cat leaps, seconds into the stalking. */
     static final float LEAP = 11, JUMP = 9;
-    /** The ball of wool beside the knitting chair. */
-    static final float WOOL_X = 89;
+    /** The ball of wool on the grass below the rocking chair. */
+    static final float WOOL_X = 52, WOOL_Y = 5.5f;
 
     final int[] act = new int[COUNT];
     final float[] x = new float[COUNT], y = new float[COUNT], face = new float[COUNT], show = new float[COUNT];

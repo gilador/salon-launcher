@@ -17,7 +17,7 @@ final class Yard {
     /** One building game: a block every 3.6s, then the tower comes down and everybody cheers. */
     static final int TOWER = 6;
     static final float GAME = 30, EACH = 3.6f, FALL = 24.5f, CHEER = 3;
-    static final float TOWER_X = -41, MAT_Y = 10, SWING_Y = 3.6f, CHAIR_X = 76, PORCH_X = 59, PORCH_Y = -1.6f;
+    static final float TOWER_X = -41, MAT_Y = 10, SWING_Y = 3.6f, PORCH_X = 59, PORCH_Y = -1.6f;
     /** The washing line, and where along it each of the four pieces hangs. */
     static final float LINE_X = 68, LINE = 45;
     static final float[] PEG = {.16f, .4f, .62f, .82f};
@@ -91,7 +91,7 @@ final class Yard {
             case PUSH: px = -150; py = SWING_Y; break;
             case WATER: px = 14 + on * 9 * M.sin(t * .16); py = 20; break;
             case RAKE: px = -138 + on * 6 * M.sin(t * .11); py = 18; break;
-            case PORCH: px = PORCH_X; py = PORCH_Y; break;
+            case PORCH: case KNIT: px = PORCH_X; py = PORCH_Y; break;
             case HANG: case TAKE: {
                 // along the line, from one piece of washing to the next
                 float q = act == HANG ? (float) (on * peg) : 3 - on * peg;
@@ -100,7 +100,6 @@ final class Yard {
                 py = -3;
                 break;
             }
-            case KNIT: px = CHAIR_X; py = 8; break;
             default: px = kid == MOTHER && act == LUNCH ? -17 : kid == TODDLER ? -50 : act == BLOCKS || kid == helper ? -32 : -63;
         }
         spot[0] = px;

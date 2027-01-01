@@ -722,7 +722,7 @@ final class Scene {
         c.translate(CX * W, H * (Land.LEVEL + .024f));
         c.scale(U, U);
         // back to front; the toys lie on their own line of the lawn
-        chairs(c, y, o);
+        chair(c, y, o);
         boolean toys = false;
         int done = 0;
         for (int n = 0; n < Yard.PEOPLE; n++) {
@@ -928,35 +928,24 @@ final class Scene {
         }
     }
 
-    /** Grandmother's two chairs, with her in one of them: coffee on the porch, knitting on the lawn. */
-    private void chairs(Canvas c, Yard y, float o) {
+    /** Grandmother's rocking chair, at the outer corner of the porch and turned towards the children; she has coffee in it, or knits. */
+    private void chair(Canvas c, Yard y, float o) {
         int i = Yard.GRANDMA;
-        boolean there = y.age[i] >= 0, sips = there && y.act[i] == Yard.PORCH, knits = there && y.act[i] == Yard.KNIT;
-        float a = o * (there ? M.sm(y.age[i] / .4f) * M.sm(y.left[i] / .3f) : 0);
-        yardPaint.setAlpha(Math.round(o * 255));
-        // at the outer corner of the porch, turned towards the house and the children
+        boolean sits = y.age[i] >= 0 && (y.act[i] == Yard.PORCH || y.act[i] == Yard.KNIT), knits = sits && y.act[i] == Yard.KNIT;
+        float a = o * (sits ? M.sm(y.age[i] / .4f) * M.sm(y.left[i] / .3f) : 0);
         c.save();
         c.translate(Yard.PORCH_X, Yard.PORCH_Y);
         c.scale(-1, 1);
         c.translate(-45.5f, 0);
-        oval(c, 45.8f, .1f, 5.6f, .8f, M.alpha(0xff281e32, .35f * o));
-        sprites.draw(c, Sprites.CHAIR, yardPaint);
-        if (sips) {
-            yardPaint.setAlpha(Math.round(a * 255));
-            sprites.draw(c, Sprites.GRANDMA, yardPaint);
-            coffee(c, a);
-        }
-        c.restore();
-        c.save();
-        c.translate(Yard.CHAIR_X - 45, 8);
-        oval(c, 45.5f, .4f, 9, 1.3f, M.alpha(M.mix(s.p[4], 0, .3f), o));
-        c.rotate(M.sin(s.t * 1.1) * (knits ? .06f : .012f) * M.DEG, 45, 0);
+        oval(c, 45.5f, .2f, 7.5f, .8f, M.alpha(0xff281e32, .35f * o));
+        c.rotate(M.sin(s.t * 1.1) * (sits ? .06f : .012f) * M.DEG, 45, 0);
         yardPaint.setAlpha(Math.round(o * 255));
         sprites.draw(c, Sprites.ROCKER, yardPaint);
-        if (knits) {
+        if (sits) {
             yardPaint.setAlpha(Math.round(a * 255));
             sprites.draw(c, Sprites.GRANDMA, yardPaint);
-            knitting(c, M.cl(y.age[i] / 95), a);
+            if (knits) knitting(c, M.cl(y.age[i] / 85), a);
+            else coffee(c, a);
         }
         c.restore();
         wool(c, knits, a, o);
@@ -995,14 +984,14 @@ final class Scene {
         dot(c, x + 1.7f, y - .8f - tick * .35f, .8f, M.alpha(yard(Sprites.SKIN), o));
     }
 
-    /** The ball of wool lies by the chair, turns as the yarn is used, and now and then the cat has it. */
+    /** The ball of wool lies below the porch, turns as the yarn is used, and now and then the cat has it. */
     private void wool(Canvas c, boolean knits, float a, float o) {
-        float play = pose(Pets.CAT, Pets.WOOL), x = Pets.WOOL_X - play * batted() * 7, y = 11, turn = x * .7f + (knits ? (float) s.t * .5f : 0);
+        float play = pose(Pets.CAT, Pets.WOOL), x = Pets.WOOL_X - play * batted() * 7, y = Pets.WOOL_Y, turn = x * .7f + (knits ? (float) s.t * .5f : 0);
         int ball = M.alpha(yard(JUMPER), o), thread = M.alpha(yard(M.mix(JUMPER, 0xffffff, .35f)), o);
         if (knits) {
             path.rewind();
-            path.moveTo(Yard.CHAIR_X + 7, 8 - 12);
-            path.quadTo(Yard.CHAIR_X + 8, 12, x, y - 1);
+            path.moveTo(Yard.PORCH_X - 7, Yard.PORCH_Y - 12);
+            path.quadTo(Yard.PORCH_X - 8, 1, x, y - 1);
             line.setColor(M.alpha(thread, a));
             line.setStrokeWidth(.4f);
             c.drawPath(path, line);

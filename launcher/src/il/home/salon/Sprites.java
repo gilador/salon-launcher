@@ -17,8 +17,8 @@ import android.graphics.RectF;
  * change only the filter and the atlas is never redrawn.
  */
 final class Sprites {
-    static final int CABIN = 0, SWING = 1, CHAIR = 2, ROCKER = 3, CAT_HEAD = 4, BALL = 5, GRANDMA = 6, MUG = 7,
-            CAT_SIT = 8, CAT_BODY = 9, CAT_CURL = 10, BODY = 11, HEAD = BODY + 2 * Yard.PEOPLE, WING = HEAD + 2 * Yard.PEOPLE, FLOWER = WING + 3; // a body and a head for everybody, in light clothes and then in coats
+    static final int CABIN = 0, SWING = 1, ROCKER = 2, CAT_HEAD = 3, BALL = 4, GRANDMA = 5, MUG = 6,
+            CAT_SIT = 7, CAT_BODY = 8, CAT_CURL = 9, BODY = 10, HEAD = BODY + 2 * Yard.PEOPLE, WING = HEAD + 2 * Yard.PEOPLE, FLOWER = WING + 3; // a body and a head for everybody, in light clothes and then in coats
     static final int WOOD = 0xff80583c, SKIN = 0xffdeaa86;
     /** In Yard's order: the sisters, the toddler, father, mother, grandmother. */
     static final int SHAWL = 0xffb25468, WOOL = 0xff5c7a96, CREAM = 0xfff4eee0;
@@ -57,7 +57,6 @@ final class Sprites {
         atlasW = Math.max(512, (int) (512L * screenW / 1920));
         add(CABIN, -83, -83, 76, 4, u);
         add(SWING, -16, -35, 47, 1.5f, u);
-        add(CHAIR, 39, -15, 52, 2, u);
         add(ROCKER, 37, -17, 55, 2, u);
         add(CAT_HEAD, -4, -5, 4.5f, 3, uk);
         add(CAT_SIT, -6, -9, 4, 1, uk);
@@ -226,12 +225,6 @@ final class Sprites {
                 line(1.7f, WOOD, -14, 0, -9, -33, 40, -33, 45, 0);
                 line(1.7f, WOOD, -4, -1.5f, -9, -33);
                 line(1.7f, WOOD, 35, -1.5f, 40, -33);
-                break;
-            case CHAIR:
-                line(1.6f, 0xff684430, 41, -6, 50, -6);
-                line(1.2f, 0xff684430, 41.4f, -6, 41, -13);
-                line(1.2f, 0xff684430, 42.4f, -6, 42.4f, 0);
-                line(1.2f, 0xff684430, 49, -6, 49, 0);
                 break;
             case ROCKER:
                 arc(45.5f, -15, 15.2f, 1.12f, 2.02f, 0xff684430, 1.2f);
