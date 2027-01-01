@@ -1,41 +1,49 @@
 package il.home.salon;
 
 /**
- * What the three children do in the yard: a pure function of time, so nothing has to be remembered. No drawing here.
+ * What the family does in the yard: a pure function of time, so nothing has to be remembered. No drawing here.
  *
  * Two sisters and their little brother follow a script a few minutes long. The sisters trade parts
  * every round, which happens in the middle of a game of tag, where nobody's place depends on a part.
  * Places are in cabin units: x from the middle of the house, y down the lawn from its foot.
+ * The grown-ups have lists of their own: father pushes the swing, waters and rakes, mother brings
+ * sandwiches and sits down to play, grandmother has her coffee and knits.
  */
 final class Yard {
-    static final int KIDS = 3, BIG = 0, SMALL = 1, TODDLER = 2;
-    static final int SWING_A = 0, SWING_B = 1, CARS = 2, BLOCKS = 3, BALL_LEFT = 4, BALL_RIGHT = 5, TREAT = 6, SNACK = 7, INSIDE = 8, TAG = 9;
+    static final int KIDS = 3, PEOPLE = 6, BIG = 0, SMALL = 1, TODDLER = 2, FATHER = 3, MOTHER = 4, GRANDMA = 5;
+    static final int SWING_A = 0, SWING_B = 1, CARS = 2, BLOCKS = 3, BALL_LEFT = 4, BALL_RIGHT = 5, TREAT = 6, SNACK = 7, INSIDE = 8, TAG = 9, LUNCH = 10, PUSH = 11, WATER = 12, RAKE = 13, PORCH = 14, KNIT = 15;
     static final int MILD = 0, COOL = 1;
 
     /** One building game: a block every 3.6s, then the tower comes down and everybody cheers. */
     static final int TOWER = 6;
     static final float GAME = 30, EACH = 3.6f, FALL = 24.5f, CHEER = 3;
-    static final float TOWER_X = -41, MAT_Y = 10, SWING_Y = 3.6f;
+    static final float TOWER_X = -41, MAT_Y = 10, SWING_Y = 3.6f, CHAIR_X = 76;
     private static final float DOOR = .7f, TAG_X = -76, TAG_Y = 13;
     private static final float[] BEHIND = {1.3f, .7f, 0};
-    private static final float[] SPEED = {21, 19, 14};
+    private static final float[] SPEED = {21, 19, 14, 17, 17, 11};
 
-    /** Start second and activity, in turn: the sister who fetches, the other sister, the toddler. */
+    /** Start second and activity, in turn: the sister who fetches, the other sister, the toddler, father, mother, grandmother. */
     private static final int[][][] SCRIPT = {
-        {{18, SWING_A, 106, INSIDE, 121, TREAT, 152, BALL_LEFT, 202, SWING_A, 272, TAG},
-         {18, SWING_B, 62, BLOCKS, 126, TREAT, 152, BALL_RIGHT, 202, SWING_B, 272, TAG},
-         {18, CARS, 66, BLOCKS, 126, TREAT, 154, SWING_A, 200, INSIDE, 214, SNACK, 238, CARS, 272, TAG}},
-        {{18, BALL_LEFT, 100, INSIDE, 115, TREAT, 146, BLOCKS, 182, BALL_LEFT, 252, TAG},
-         {18, BALL_RIGHT, 100, BLOCKS, 120, TREAT, 146, INSIDE, 178, BALL_RIGHT, 252, TAG},
-         {18, CARS, 60, BLOCKS, 120, TREAT, 146, BLOCKS, 182, CARS, 252, TAG}}};
-    static final int[] ROUND = {290, 270};
+        {{18, SWING_A, 106, INSIDE, 121, TREAT, 152, BALL_LEFT, 202, SWING_A, 272, LUNCH, 300, BALL_LEFT, 332, TAG},
+         {18, SWING_B, 62, BLOCKS, 126, TREAT, 152, BALL_RIGHT, 202, SWING_B, 272, LUNCH, 300, BALL_RIGHT, 332, TAG},
+         {18, CARS, 66, BLOCKS, 126, TREAT, 154, SWING_A, 200, INSIDE, 214, SNACK, 238, CARS, 272, LUNCH, 300, BLOCKS, 332, TAG},
+         {62, WATER, 144, PUSH, 203, RAKE, 300, INSIDE, 338, PUSH},
+         {274, LUNCH, 300, BLOCKS, 332, INSIDE},
+         {100, KNIT, 215, INSIDE, 262, PORCH}},
+        {{18, BALL_LEFT, 100, INSIDE, 115, TREAT, 146, BLOCKS, 182, BALL_LEFT, 252, LUNCH, 280, BALL_LEFT, 314, TAG},
+         {18, BALL_RIGHT, 100, BLOCKS, 120, TREAT, 146, INSIDE, 178, BALL_RIGHT, 252, LUNCH, 280, BALL_RIGHT, 314, TAG},
+         {18, CARS, 60, BLOCKS, 120, TREAT, 146, BLOCKS, 182, CARS, 252, LUNCH, 280, BLOCKS, 314, TAG},
+         {18, RAKE, 130, INSIDE, 190, RAKE},
+         {254, LUNCH, 280, BLOCKS, 314, INSIDE},
+         {90, KNIT, 200, INSIDE, 245, PORCH}}};
+    static final int[] ROUND = {350, 332};
 
     final int mode;
-    final int[] act = new int[KIDS];
-    final float[] x = new float[KIDS], y = new float[KIDS], face = new float[KIDS];
+    final int[] act = new int[PEOPLE];
+    final float[] x = new float[PEOPLE], y = new float[PEOPLE], face = new float[PEOPLE];
     /** Seconds since they arrived, below 0 on the way; seconds until they leave; 0 to 1 for out of sight to in full view. */
-    final float[] age = new float[KIDS], left = new float[KIDS], show = new float[KIDS];
-    /** The sister carrying treats for everybody, or -1. */
+    final float[] age = new float[PEOPLE], left = new float[PEOPLE], show = new float[PEOPLE];
+    /** Whoever is carrying treats for everybody, or -1. */
     int carrier;
     /** How far somebody going through holds the door open. */
     float door;
@@ -52,7 +60,7 @@ final class Yard {
     }
 
     private int[] script(int kid, long round) {
-        return SCRIPT[mode][kid == TODDLER ? 2 : (kid + round & 1) == 0 ? 0 : 1];
+        return SCRIPT[mode][kid >= TODDLER ? kid : (kid + round & 1) == 0 ? 0 : 1];
     }
 
     /** Where an activity takes place, with the movement that belongs to it once it is under way. */
@@ -70,7 +78,12 @@ final class Yard {
                 py = TAG_Y + on * 6 * M.sin(a);
                 break;
             }
-            default: px = kid == TODDLER ? -50 : act == BLOCKS || kid == helper ? -32 : -63;
+            case PUSH: px = -150; py = SWING_Y; break;
+            case WATER: px = 14 + on * 9 * M.sin(t * .16); py = 20; break;
+            case RAKE: px = -138 + on * 6 * M.sin(t * .11); py = 18; break;
+            case PORCH: px = 45; py = -5; break;
+            case KNIT: px = CHAIR_X; py = 8; break;
+            default: px = kid == MOTHER && act == LUNCH ? -17 : kid == TODDLER ? -50 : act == BLOCKS || kid == helper ? -32 : -63;
         }
         spot[0] = px;
         spot[1] = py;
@@ -91,7 +104,7 @@ final class Yard {
         carrier = -1;
         door = ball = 0;
         game = -1;
-        for (int i = 0; i < KIDS; i++) {
+        for (int i = 0; i < PEOPLE; i++) {
             long round = (long) Math.floor(t / len);
             int[] s = script(i, round);
             float in = (float) (t - round * (double) len);
@@ -122,12 +135,13 @@ final class Yard {
                 x[i] = x0 + dx * f;
                 y[i] = y0 + dy * f;
                 face[i] = dx < 0 ? -1 : 1;
-                if (to == TREAT && from == INSIDE) carrier = i;
+                if ((to == TREAT || to == LUNCH) && from == INSIDE) carrier = i;
             } else {
                 spot(i, to, t, M.sm(age[i] / 2.5f));
                 x[i] = spot[0];
                 y[i] = spot[1];
-                face[i] = to == BALL_RIGHT || to == CARS || i != TODDLER && (to == BLOCKS || to == TREAT && i == helper) ? -1 : 1;
+                face[i] = to == BALL_RIGHT || to == CARS || to == RAKE || i != TODDLER && (to == BLOCKS || (to == TREAT || to == LUNCH) && (i == helper || i == MOTHER)) ? -1 : 1;
+                if (to == LUNCH && from == INSIDE && age[i] < 2) carrier = i;
                 if (to == TAG) {
                     float here = x[i];
                     spot(i, to, t + .05, M.sm((age[i] + .05f) / 2.5f));

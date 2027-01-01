@@ -17,13 +17,14 @@ import android.graphics.RectF;
  * change only the filter and the atlas is never redrawn.
  */
 final class Sprites {
-    static final int CABIN = 0, SWING = 1, PARENT_LEGS = 2, PARENT_HEAD = 3, PORCH = 4, BALL = 5, GRANDMA = 6, MUG = 7,
-            BODY = 8, HEAD = 14, WING = 20, FLOWER = 23; // a body and a head for each child, in light clothes and then in coats
+    static final int CABIN = 0, SWING = 1, CHAIR = 2, ROCKER = 3, CAT_HEAD = 4, BALL = 5, GRANDMA = 6, MUG = 7,
+            CAT_SIT = 8, CAT_BODY = 9, CAT_CURL = 10, BODY = 11, HEAD = BODY + 2 * Yard.PEOPLE, WING = HEAD + 2 * Yard.PEOPLE, FLOWER = WING + 3; // a body and a head for everybody, in light clothes and then in coats
     static final int WOOD = 0xff80583c, SKIN = 0xffdeaa86;
-    /** The big sister, the small sister and the toddler. */
-    static final int[] SHIRT = {0xfff0ba46, 0xffe26e8c, 0xff3f86cf}, HAIR = {0xff683e2a, 0xff965c30, 0xfff3d67e};
-    static final int[] COAT = {0xffd64e3e, 0xff3e8096, 0xffe9b23c}, HAT = {0xff466e96, 0xffde7860, 0xffc8503e}, SCARF = {0xfff4ce68, 0xffec96a0, 0xff6fb0c4};
+    /** In Yard's order: the sisters, the toddler, father, mother, grandmother. */
     static final int SHAWL = 0xffb25468, WOOL = 0xff5c7a96, CREAM = 0xfff4eee0;
+    static final int[] SHIRT = {0xfff0ba46, 0xffe26e8c, 0xff3f86cf, 0xffc45c50, 0xff8f6ab4, SHAWL}, HAIR = {0xff683e2a, 0xff965c30, 0xffa98058, 0xff462c24, 0xff54342a, 0xffe4e2de};
+    static final int[] COAT = {0xffd64e3e, 0xff3e8096, 0xffe9b23c, 0xff44587e, 0xff9a4f74, SHAWL}, HAT = {0xff466e96, 0xffde7860, 0, 0xff6a5a4c}, SCARF = {0xfff4ce68, 0xffec96a0, 0xff6fb0c4, 0xffd8a050, 0xfff0dcc0, WOOL};
+    private static final int GINGER = 0xffeab676, STRIPE = 0xffcc8b48, BELLY = 0xfffbf1de;
     static final int[] WINGS = {0xfff09234, 0xff96beec, 0xfffaecaa};
     /** Window glass, left as holes in the baked house: x, y, w, h. The first one covers the skewed side window. */
     static final float[][] GLASS = {{-69, -31.2f, 11, 14.9f}, {-42, -27, 17, 14}, {16, -27, 14, 14}, {-3.4f, -54, 8.8f, 8.5f}};
@@ -56,12 +57,16 @@ final class Sprites {
         atlasW = Math.max(512, (int) (512L * screenW / 1920));
         add(CABIN, -83, -83, 76, 4, u);
         add(SWING, -16, -35, 47, 1.5f, u);
-        add(PARENT_LEGS, -4, -12, 4.5f, 2, u);
-        add(PARENT_HEAD, -5, -30, 5, -21, u);
-        add(PORCH, 39, -25, 54, 2, u);
-        for (int i = 0; i < 6; i++) {
-            add(BODY + i, -6, -10, 6, 4, uk);
-            add(HEAD + i, -5, -18, 5, -7, uk);
+        add(CHAIR, 39, -15, 52, 2, u);
+        add(ROCKER, 37, -17, 55, 2, u);
+        add(CAT_HEAD, -4, -5, 4.5f, 3, uk);
+        add(CAT_SIT, -6, -9, 4, 1, uk);
+        add(CAT_BODY, -6, -8, 6, -2, uk);
+        add(CAT_CURL, -7, -6, 7, 1, uk);
+        for (int i = 0; i < 2 * Yard.PEOPLE; i++) {
+            float fine = i % Yard.PEOPLE < Yard.KIDS ? uk : uk * 1.25f;
+            add(BODY + i, -6, -10, 6, 4, fine);
+            add(HEAD + i, -5, -18, 5, -7, fine);
         }
         add(BALL, -3, -3, 3, 3, uk);
         add(GRANDMA, 37, -26, 55, 2, u);
@@ -144,8 +149,8 @@ final class Sprites {
             c.translate(-l[i], -t[i]);
             if (i >= FLOWER) flower(plants.all[i - FLOWER]);
             else if (i >= WING) wing(i - WING);
-            else if (i >= HEAD) head((i - HEAD) % 3, i >= HEAD + 3);
-            else if (i >= BODY) body((i - BODY) % 3, i >= BODY + 3);
+            else if (i >= HEAD) head((i - HEAD) % Yard.PEOPLE, i >= HEAD + Yard.PEOPLE);
+            else if (i >= BODY) body((i - BODY) % Yard.PEOPLE, i >= BODY + Yard.PEOPLE);
             else paint(i);
             c.restore();
         }
@@ -222,15 +227,45 @@ final class Sprites {
                 line(1.7f, WOOD, -4, -1.5f, -9, -33);
                 line(1.7f, WOOD, 35, -1.5f, 40, -33);
                 break;
-            case PARENT_LEGS:
-                line(2.4f, 0xff464e68, -1.6f, 0, 0, -10);
-                line(2.4f, 0xff464e68, 2, 0, .4f, -10);
+            case CHAIR:
+                line(1.6f, 0xff684430, 41, -6, 50, -6);
+                line(1.2f, 0xff684430, 41.4f, -6, 41, -13);
+                line(1.2f, 0xff684430, 42.4f, -6, 42.4f, 0);
+                line(1.2f, 0xff684430, 49, -6, 49, 0);
                 break;
-            case PARENT_HEAD:
-                dot(0, -24.6f, 3.1f, SKIN);
-                arc(-.5f, -25.3f, 3.2f, 2.4f, 6.2f, 0xff462c24, 0);
+            case ROCKER:
+                arc(45.5f, -15, 15.2f, 1.12f, 2.02f, 0xff684430, 1.2f);
+                line(1.2f, 0xff684430, 41.4f, -1, 40.6f, -14);
+                line(1.2f, 0xff684430, 49.4f, -1, 49.4f, -6);
+                line(1.5f, 0xff684430, 41, -6, 50, -6);
                 break;
-            case PORCH: porch(); break;
+            case CAT_HEAD: catHead(); break;
+            case CAT_SIT:
+                quads(GINGER, -.6f, -7.4f, -4.4f, -5.6f, -4.5f, -1.8f, -4.4f, .2f, -1.6f, 0, 2.6f, 0, 2.6f, -.6f, 2.9f, -4.4f, 2, -7.4f);
+                quads(BELLY, 1, -6.8f, .2f, -4, 1.1f, -2, 2.8f, -2.4f, 2.3f, -6.2f);
+                line(.5f, STRIPE, -3.3f, -5, -1.9f, -4.6f);
+                line(.5f, STRIPE, -4, -3.5f, -2.2f, -3.3f);
+                line(.5f, STRIPE, -4, -2, -2.3f, -2.1f);
+                line(.45f, STRIPE, .5f, -2.4f, .6f, -.6f);
+                oval(2.1f, -.4f, 1, .5f, 0, BELLY);
+                break;
+            case CAT_BODY:
+                // high shoulders and rump, a slim belly
+                quads(GINGER, -4.9f, -5, -4.4f, -6.9f, -1, -6, 1.5f, -5.6f, 3.4f, -6.7f, 5, -6.4f, 4.7f, -4.4f, 4, -2.9f, 2, -3.3f, -.6f, -4, -2.6f, -3.1f, -4.9f, -2.9f, -4.9f, -5);
+                for (int i = 0; i < 5; i++) line(.5f, STRIPE, -3.6f + i * 1.5f, -6, -3.9f + i * 1.5f, -4.4f);
+                break;
+            case CAT_CURL:
+                oval(-.6f, -2.5f, 4.8f, 2.9f, 0, GINGER);
+                for (int i = 0; i < 4; i++) line(.5f, STRIPE, -3.4f + i * 1.4f, -4.7f, -3.1f + i * 1.4f, -3);
+                poly(GINGER, 1.7f, -3, 2, -5, 3.3f, -3.6f);
+                poly(GINGER, 3.5f, -3.6f, 5, -4.7f, 5, -2.6f);
+                oval(3.4f, -1.9f, 2.1f, 1.7f, 0, GINGER);
+                oval(3.9f, -1.3f, 1.1f, .8f, 0, BELLY);
+                line(.3f, 0xff5c3c28, 2.5f, -1.9f, 3.2f, -1.8f);
+                line(.3f, 0xff5c3c28, 4.3f, -1.9f, 4.9f, -2.1f);
+                line(1.3f, STRIPE, -4.8f, -1, -2, -.1f, 1.6f, -.1f);
+                oval(2, -.2f, .9f, .6f, 0, BELLY);
+                break;
             case BALL:
                 dot(0, 0, 2.6f, 0xfff6f2e8);
                 fill.setColor(0xffde5442);
@@ -298,16 +333,22 @@ final class Sprites {
 
     /** From the hip up, facing right; arms and legs are live. */
     private void body(int i, boolean cool) {
-        if (cool) {
+        if (cool && i != Yard.GRANDMA) {
             int coat = COAT[i], seam = M.mix(coat, 0x281e32, .25f);
             quads(coat, -2.8f, -8.4f, -5, -3, -4.5f, 1.6f, 0, 2.6f, 4.5f, 1.6f, 5, -3, 2.8f, -8.4f);
             line(.6f, seam, -4.3f, -1.8f, 4.3f, -1.8f);
             line(.6f, seam, -3.9f, -5, 3.9f, -5);
+        } else if (i == Yard.FATHER) {
+            quads(SHIRT[i], -2.4f, -8.5f, -3.5f, -4, -2.9f, .6f, 0, 1.2f, 2.9f, .6f, 3.5f, -4, 2.4f, -8.5f);
+            line(.5f, M.mix(SHIRT[i], 0x281e32, .25f), .6f, -7.6f, .6f, 0);
         } else if (i == Yard.TODDLER) {
             quads(0xff4a5a86, -3, -2, -3.8f, 1, -2.8f, 1.8f, 0, 2.2f, 2.8f, 1.8f, 3.8f, 1, 3, -2);
             quads(SHIRT[i], -2.4f, -8.2f, -4.2f, -4, -3.4f, -.6f, 0, 0, 3.4f, -.6f, 4.2f, -4, 2.4f, -8.2f);
             line(.9f, 0xfff4eee0, -3.1f, -4.6f, 3.1f, -4.6f);
             line(.9f, 0xfff4eee0, -3.3f, -2.2f, 3.3f, -2.2f);
+        } else if (i == Yard.GRANDMA) {
+            quads(WOOL, -2.6f, -3, -4.4f, 2, -4, 5.4f, 0, 6, 4, 5.4f, 4.4f, 2, 2.6f, -3);
+            quads(SHAWL, -2, -8.6f, -4.6f, -5, -3.6f, -1, 0, 0, 3.6f, -1, 4.6f, -5, 2, -8.6f);
         } else {
             quads(SHIRT[i], -1.9f, -8.4f, -2.6f, -5, -2.2f, -4, -3.4f, -1, -4.6f, 2, 0, 3.2f, 4.6f, 2, 3.4f, -1, 2.2f, -4, 2.6f, -5, 1.9f, -8.4f);
             line(.9f, M.mix(SHIRT[i], 0xffffff, .45f), -2.2f, -4, 2.2f, -4);
@@ -315,11 +356,13 @@ final class Sprites {
     }
 
     private void head(int i, boolean cool) {
-        float r = i == Yard.TODDLER ? 3.7f : 3.1f, y = -11.4f, pi = (float) Math.PI;
+        float r = i == Yard.TODDLER ? 3.7f : i < Yard.KIDS ? 3.1f : 2.65f, y = -11.4f, pi = (float) Math.PI;
         dot(.3f, y, r, SKIN);
-        if (!cool || i == Yard.TODDLER) { // he never keeps a hat on
-            if (cool) line(1.9f, SCARF[i], -2.4f, -8.3f, 2.4f, -8.3f);
+        if (!cool || i == Yard.TODDLER || i > Yard.FATHER) { // the toddler never keeps a hat on
+            if (cool && i != Yard.GRANDMA) line(1.9f, SCARF[i], -2.4f, -8.3f, 2.4f, -8.3f);
             arc(-.2f, y - .6f, r + .2f, 2.5f, 6.1f, HAIR[i], 0);
+            if (i > Yard.FATHER) dot(-2.6f, y - (i == Yard.GRANDMA ? 2.6f : .6f), i == Yard.GRANDMA ? 1.5f : 1.7f, HAIR[i]);
+            if (i == Yard.GRANDMA) arc(1.7f, y, .8f, 0, pi * 2, 0xff463c40, .35f);
             if (i == Yard.TODDLER) line(1.3f, HAIR[i], -.4f, y - r - .2f, .6f, y - r - 1.1f);
             return;
         }
@@ -331,26 +374,31 @@ final class Sprites {
         dot(.2f, y - r - 1.4f, 1.3f, 0xfff4eee4);
     }
 
-    /** Porch, clear days; the arm and cup are live. */
-    private void porch() {
-        int chair = 0xff684430, coat = 0xff688c78;
-        line(1.6f, chair, 41, -6, 50, -6);
-        line(1.2f, chair, 41.4f, -6, 41, -13);
-        line(1.2f, chair, 42.4f, -6, 42.4f, 0);
-        line(1.2f, chair, 49, -6, 49, 0);
-        line(2.4f, 0xff5c544a, 45, -7.4f, 50.6f, -7.4f, 51, -.6f);
-        line(5, coat, 44.6f, -9, 44.4f, -14.5f);
-        dot(44.8f, -19.4f, 3, SKIN);
-        arc(44.4f, -20, 3.1f, 2.5f, 6.1f, 0xffe2ded8, 0);
+    /** Three quarters towards us: big ears, a white muzzle, green eyes, whiskers. */
+    private void catHead() {
+        for (int e = -1; e <= 1; e += 2) {
+            float x = .1f + e * 1.45f;
+            poly(GINGER, x - 1.1f, -1, x + e * .75f, -4.1f, x + 1.1f, -1);
+            poly(0xffe9a594, x - .5f, -1.3f, x + e * .6f, -3.2f, x + .55f, -1.3f);
+        }
+        oval(.1f, 0, 2.65f, 2.15f, 0, GINGER);
+        line(.4f, STRIPE, .1f, -2, .1f, -1.1f);
+        line(.4f, STRIPE, -.8f, -1.9f, -.65f, -1.2f);
+        line(.4f, STRIPE, 1, -1.9f, .85f, -1.2f);
+        oval(.55f, .9f, 1.35f, .95f, 0, BELLY);
+        for (int e = -1; e <= 1; e += 2) {
+            float x = .35f + e * 1.05f;
+            oval(x, -.25f, .5f, .55f, 0, 0xff8fb85a);
+            oval(x + .08f, -.25f, .2f, .48f, 0, 0xff1e2418);
+            line(.18f, 0xfffffaf0, .55f + e, .8f, .55f + e * 3.3f, .45f);
+            line(.18f, 0xfffffaf0, .55f + e, 1, .55f + e * 3.2f, 1.3f);
+        }
+        oval(.55f, .45f, .38f, .28f, 0, 0xffd07a72);
     }
 
-    /** Rocking chair, shawl, blanket; the arm, mug and steam are live. */
+    /** Seated, in shawl and blanket; the chair is apart, the arms and what she holds are live. */
     private void grandma() {
-        int wood = 0xff684430, hair = 0xffe4e2de, thread = M.mix(WOOL, 0xf0ece2, .5f);
-        arc(45.5f, -15, 15.2f, 1.12f, 2.02f, wood, 1.2f);
-        line(1.2f, wood, 41.4f, -1, 40.6f, -14);
-        line(1.2f, wood, 49.4f, -1, 49.4f, -6);
-        line(1.5f, wood, 41, -6, 50, -6);
+        int hair = 0xffe4e2de, thread = M.mix(WOOL, 0xf0ece2, .5f);
         quads(WOOL, 41.6f, -9.4f, 47, -10.6f, 51.6f, -8.4f, 53, -4, 52.4f, -1.2f, 50, -.4f, 47.8f, -1.4f, 47.6f, -5, 41.6f, -5.4f);
         line(.6f, thread, 44.4f, -9.4f, 46.6f, -5);
         line(.6f, thread, 48, -9.4f, 49.6f, -1.4f);

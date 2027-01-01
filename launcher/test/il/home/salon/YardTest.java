@@ -8,16 +8,16 @@ final class YardTest {
             String m = mode == Yard.MILD ? "mild " : "cool ";
             Yard y = new Yard(mode);
             int len = Yard.ROUND[mode];
-            boolean[][] did = new boolean[Yard.KIDS][10];
-            boolean[] carried = new boolean[Yard.KIDS];
-            float[] px = new float[Yard.KIDS], py = new float[Yard.KIDS], ps = new float[Yard.KIDS];
+            boolean[][] did = new boolean[Yard.PEOPLE][16];
+            boolean[] carried = new boolean[Yard.PEOPLE];
+            float[] px = new float[Yard.PEOPLE], py = new float[Yard.PEOPLE], ps = new float[Yard.PEOPLE];
             float fastest = 0, blink = 0, step = .05f;
-            boolean seats = true, arrives = true, unseen = true, tower = false, played = false, off = true;
-            int[] was = {-1, -1, -1};
-            float[] lastAge = new float[Yard.KIDS];
+            boolean seats = true, arrives = true, unseen = true, tower = false, played = false, off = true, pushed = true;
+            int[] was = {-1, -1, -1, -1, -1, -1};
+            float[] lastAge = new float[Yard.PEOPLE];
             for (int n = 0; n * step < 2 * len; n++) {
                 y.at(n * step);
-                for (int i = 0; i < Yard.KIDS; i++) {
+                for (int i = 0; i < Yard.PEOPLE; i++) {
                     if (n > 0) {
                         fastest = Math.max(fastest, (float) Math.hypot(y.x[i] - px[i], y.y[i] - py[i]) / step);
                         blink = Math.max(blink, Math.abs(y.show[i] - ps[i]));
@@ -33,6 +33,7 @@ final class YardTest {
                     for (int j = 0; j < i; j++) seats &= y.act[i] > Yard.SWING_B || y.act[i] != y.act[j] || y.age[i] < 0 || y.age[j] < 0;
                     off &= mode == Yard.MILD || y.act[i] > Yard.SWING_B;
                 }
+                if (y.act[2] == Yard.SWING_A && y.age[2] > 0) pushed &= y.act[Yard.FATHER] == Yard.PUSH && y.age[Yard.FATHER] > 0;
                 if (y.carrier >= 0) carried[y.carrier] = true;
                 tower |= y.game > Yard.FALL;
                 played |= y.ball == 1;
@@ -47,6 +48,10 @@ final class YardTest {
             ok(m + "each sister fetches treats in her turn, the toddler never", carried[0] && carried[1] && !carried[2]);
             ok(m + "swings only on mild days", off && did[2][Yard.SWING_A] == (mode == Yard.MILD));
             for (int i = 0; i < Yard.KIDS; i++) ok(m + "child " + i + " plays tag and has a treat", did[i][Yard.TAG] && did[i][Yard.TREAT]);
+            ok(m + "mother brings sandwiches and stays to play", carried[Yard.MOTHER] && did[Yard.MOTHER][Yard.LUNCH] && did[Yard.MOTHER][Yard.BLOCKS]);
+            ok(m + "father has a garden to look after", did[Yard.FATHER][Yard.RAKE] && did[Yard.FATHER][Yard.WATER] == (mode == Yard.MILD) && did[Yard.FATHER][Yard.PUSH] == (mode == Yard.MILD));
+            ok(m + "grandmother knits, has coffee and goes in", did[Yard.GRANDMA][Yard.KNIT] && did[Yard.GRANDMA][Yard.PORCH] && did[Yard.GRANDMA][Yard.INSIDE]);
+            ok(m + "father pushes the toddler", mode == Yard.COOL || pushed);
             ok(m + "the toddler has cars and blocks", did[2][Yard.CARS] && did[2][Yard.BLOCKS]);
         }
     }

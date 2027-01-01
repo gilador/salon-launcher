@@ -9,9 +9,9 @@ final class PetsTest {
         float[] px = new float[Pets.COUNT], py = new float[Pets.COUNT], ps = new float[Pets.COUNT], last = new float[Pets.COUNT];
         int[] was = {-1, -1, -1};
         int asleep = 0, apart = 0, all = 0;
-        boolean arrives = true, sill0 = false, sill1 = false;
-        boolean[] did = new boolean[8];
-        for (int n = 0; n * step < Pets.DOGS * 3; n++, all++) {
+        boolean high = false, low = false, arrives = true, sill0 = false, sill1 = false;
+        boolean[] did = new boolean[10];
+        for (int n = 0; n * step < Pets.CATS * 2; n++, all++) {
             p.at(n * step);
             for (int i = 0; i < Pets.COUNT; i++) {
                 if (n > 0) {
@@ -26,6 +26,10 @@ final class PetsTest {
                 last[i] = p.age[i];
             }
             if (p.age[Pets.CAT] >= 0) did[p.act[Pets.CAT]] = true;
+            if (p.act[Pets.CAT] == Pets.SLEEP && p.age[Pets.CAT] > 0) {
+                high |= p.y[Pets.CAT] < -60;
+                low |= p.y[Pets.CAT] < -30 && p.y[Pets.CAT] > -40;
+            }
             if (p.act[Pets.BLONDE] == Pets.SLEEP && p.age[Pets.BLONDE] >= 0) asleep++;
             if (Math.abs(p.x[Pets.BLACK] - p.x[Pets.BLONDE]) > 45) apart++;
             twice = Math.max(twice, Math.min(p.show[Pets.CAT], Math.max(p.sill[0], p.sill[1])));
@@ -39,6 +43,7 @@ final class PetsTest {
         ok("the black dog stays with the blonde one: " + apart + " of " + all, apart < all * .05f);
         ok("one cat only, at the window or outside: " + twice, twice == 0);
         ok("the cat visits both windows", sill0 && sill1);
-        ok("the cat washes, stalks, sleeps and sits", did[Pets.WASH] && did[Pets.STALK] && did[Pets.SLEEP] && did[Pets.SIT] && did[Pets.HOME]);
+        ok("the cat washes, stalks, sleeps and sits", did[Pets.WASH] && did[Pets.STALK] && did[Pets.SLEEP] && did[Pets.SIT] && did[Pets.HOME] && did[Pets.WOOL]);
+        ok("the cat sleeps on both roofs", high && low);
     }
 }
