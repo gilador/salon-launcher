@@ -4,24 +4,33 @@
 
 A home screen for Android TV: a cabin on a hill that changes with the hour and the weather, with a different place in the world behind it every 10 minutes. No ads, no background services, and one permission: internet, for the weather.
 
-![The home screen, translated and drawn with made-up apps](launcher-on-tv-en.png)
+![A day going by: Paris in the morning, then Mount Fuji, Giza, Sydney, London and New York at night](pictures/a-day.gif)
 
-This picture was drawn by the app's own code, with made-up apps and its Hebrew words translated. On a TV, the text is in Hebrew ([see it](launcher-on-tv.png)) and the tiles show the banners of the apps you have installed.
+A day in a quarter of a minute. The pictures here were drawn by the app's own code, with made-up apps. On a TV, the tiles show the banners of the apps you have installed.
 
 ## Before you start
 This was made for one living room, so it has limits:
 
-- **The interface is in Hebrew only**, laid out right to left
-- **The weather covers 15 cities in Israel**, on Israel time. To add another place, edit `Cities.java`, and the time zone in `Weather.java`
+- **The weather covers 15 cities in Israel**, on Israel time. To add another place, edit `Cities.java`, its name in `Words.java`, and the time zone in `Weather.java`
 - **The first six apps** are ones popular in Israel. You can change the row with the remote; the starting list is in `RowStore.java`
 - **It was tested on one TV**, a Xiaomi MiTV-MSSP3 with Android 9. The HDMI menu falls back to the TV app of that model
 
 ## Settings
-Under Settings (הגדרות) you can choose:
+| | |
+|---|---|
+| ![The settings](pictures/settings.png) | ![Choosing the places](pictures/places.png) |
+| **Settings**, over the view | **Background places:** which ones to show |
+| ![Choosing how often the place changes](pictures/interval.png) | ![Choosing a language](pictures/language.png) |
+| **Change place every** 5, 10, 15 or 30 minutes, 1 hour or 3 hours | **Language:** the TV's own, or one you choose |
+| ![Choosing a city](pictures/city.png) | ![The TV's HDMI inputs](pictures/hdmi.png) |
+| **City for the weather** | **HDMI:** straight to one of the TV's inputs |
+| ![All the apps](pictures/apps.png) | ![An app's small menu](pictures/hold.png) |
+| **All apps** | **Hold OK** on an app to move, add or remove it |
 
-- **Places in the background** (מקומות ברקע): which ones to show
-- **How often they change** (החלפת מקום): every 5, 10, 15 or 30 minutes, every hour or every 3 hours
-- **The city for the weather** (עיר למזג האוויר)
+## Languages
+The launcher follows the TV's language, and you can choose another in the settings. It knows English, Hebrew, Arabic, Russian, French, Spanish, German, Italian and Portuguese, and uses English for any other. Hebrew and Arabic are laid out right to left. The names of your apps come from the apps themselves, in the TV's language.
+
+To add a language or fix a word, edit `Words.java`.
 
 ## What is here
 - `launcher/`: the app. Plain Java, with no libraries and no Gradle

@@ -10,20 +10,20 @@ import java.util.List;
 
 /** Clock, date, weather line, top menu and the app row. Text with a soft shadow is baked; it changes once a minute. */
 final class Overlay {
-    // left to right on screen; Ui counts them from the right
-    private static final String[] MENU = {"הגדרות", "HDMI", "כל האפליקציות"};
+    // Hebrew only; other languages get theirs from Android
     private static final String[] DAYS = {"ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"};
     private static final String[] MONTHS = {"ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"};
 
     private static final String SOURCE = "Open-Meteo.com";
 
+    private final boolean rtl = Words.now.rtl;
     private final Ui ui;
     private final List<App> row;
     private final Look look;
     private final float q, right, tileTop, step;
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG), image = new Paint();
     private final RectF infoBox, menuBox;
-    private final float[] menuL = new float[MENU.length], menuR = new float[MENU.length];
+    private final float[] menuL = new float[Ui.MENU], menuR = new float[Ui.MENU];
     private final Look.Ring ring;
     private Bitmap info, menu;
     private String clock = "", date = "", condition = "", temp = "";
@@ -44,32 +44,35 @@ final class Overlay {
         text.setColor(0xffffffff);
         text.setShadowLayer(.8f * q, 0, 0, 0x66000000);
         infoBox = new RectF((int) (55 * q), (int) (6.5f * q), (int) (97 * q), (int) (33 * q));
-        menuBox = new RectF((int) (3 * q), (int) (2 * q), (int) (36 * q), (int) (7 * q));
         menuType();
         float x = 5 * q;
-        for (int i = 0; i < MENU.length; i++) {
+        for (int n = 0; n < Ui.MENU; n++) { // at the left either way, but read from its own side
+            int i = rtl ? Ui.MENU - 1 - n : n;
             menuL[i] = x;
-            menuR[i] = x + text.measureText(MENU[i]);
+            menuR[i] = x + text.measureText(Words.now.menu[i]);
             x = menuR[i] + 3 * q;
         }
+        menuBox = new RectF((int) (3 * q), (int) (2 * q), (int) x, (int) (7 * q));
     }
 
+    /** In Hebrew. */
     static String date(int weekday, int day, int month) {
         return (weekday == 6 ? "" : "יום ") + DAYS[weekday] + ", " + day + " ב" + MONTHS[month];
     }
 
     /** For a screen reader. */
     String spoken() {
-        return clock + ", " + date + (temp.isEmpty() ? "" : ", " + temp) + (condition.isEmpty() ? "" : ", " + condition) + (place < 0 ? "" : ", " + Tour.CAPTIONS[place]);
-    }
-
-    static String menuName(int fromRight) {
-        return MENU[MENU.length - 1 - fromRight];
+        return clock + ", " + date + (temp.isEmpty() ? "" : ", " + temp) + (condition.isEmpty() ? "" : ", " + condition) + (place < 0 ? "" : ", " + Words.now.captions[place]);
     }
 
     /** Where a tile of the row stands, for a panel that hangs above it. */
     float tileCentre(int i) {
-        return right - i * step - look.tileW / 2;
+        return tileLeft(i) + look.tileW / 2;
+    }
+
+    /** slot may be between two places while a tile glides. */
+    private float tileLeft(float slot) {
+        return rtl ? right - slot * step - look.tileW : 5 * q + slot * step;
     }
 
     float tileTop() {
@@ -100,11 +103,11 @@ final class Overlay {
             if (app.art != null) app.shown = Math.min(1, app.shown + dt / .2f);
         }
         if (ui.onMenu) {
-            int i = MENU.length - 1 - ui.menuAt;
+            int i = ui.menuAt;
             ring.aim(1, menuL[i] - .5f * q, 3.1f * q, menuR[i] + .5f * q, 5.7f * q);
         } else {
-            float r = right - ui.rowAt * step;
-            ring.aim(0, r - look.tileW, tileTop, r, tileTop + look.tileH);
+            float l = tileLeft(ui.rowAt);
+            ring.aim(0, l, tileTop, l + look.tileW, tileTop + look.tileH);
         }
         ring.step(dt);
     }
@@ -129,7 +132,7 @@ final class Overlay {
         Canvas c = new Canvas(made);
         c.translate(-menuBox.left, -menuBox.top);
         menuType();
-        for (int i = 0; i < MENU.length; i++) c.drawText(MENU[i], menuL[i], 3.4f * q - text.ascent(), text);
+        for (int i = 0; i < Ui.MENU; i++) c.drawText(Words.now.menu[i], menuL[i], 3.4f * q - text.ascent(), text);
         menu = made;
     }
 
@@ -154,12 +157,17 @@ final class Overlay {
         text.setTextSize(2.6f * q);
         text.setTypeface(look.heavy);
         float base = 26.2f * q - text.ascent(), used = 0;
+        if (!rtl) { // the temperature is read first, so here it stands further in
+            text.setTypeface(Typeface.SANS_SERIF);
+            used = condition.isEmpty() ? 0 : text.measureText(condition) + q;
+            text.setTypeface(look.heavy);
+        }
         if (!temp.isEmpty()) {
-            c.drawText(temp, 94.4f * q, base, text);
-            used = text.measureText(temp) + q;
+            c.drawText(temp, 94.4f * q - used, base, text);
+            if (rtl) used = text.measureText(temp) + q;
         }
         text.setTypeface(Typeface.SANS_SERIF);
-        c.drawText(condition, 94.4f * q - used, base, text);
+        c.drawText(condition, 94.4f * q - (rtl ? used : 0), base, text);
         if (temp.isEmpty() && condition.isEmpty()) return;
         text.setTextSize(1.1f * q);
         text.setAlpha(170);
@@ -183,22 +191,23 @@ final class Overlay {
         image.setAlpha(Math.round(255 * a));
         c.drawBitmap(info, null, infoBox, image);
         c.drawBitmap(menu, null, menuBox, image);
-        if (named >= 0) look.text(c, look.plain, Tour.CAPTIONS[named], 5 * q, look.H - 2 * q, 1.3f, Paint.Align.LEFT, .7f * naming * a);
+        if (named >= 0) look.text(c, look.plain, Words.now.captions[named], 5 * q, look.H - 2 * q, 1.3f, Paint.Align.LEFT, .7f * naming * a);
         float up = -lift * .9f * q;
         int focused = ui.onMenu ? -1 : ui.rowAt;
         for (int i = 0; i < row.size(); i++) if (i != focused) tile(c, i, 0, a);
         if (focused >= 0 && focused < row.size()) tile(c, focused, up, a);
         if (ui.onMenu || focused < row.size()) ring.draw(c, up, a * (1 - .65f * away));
         if (lift > 0 && focused >= 0) {
-            float mid = tileTop + look.tileH / 2 + up, x = right - ui.rowAt * step;
-            if (ui.rowAt > 0) arrow(c, x + 1.1f * q, mid, 1, a * lift);
-            if (ui.rowAt < row.size() - 1) arrow(c, x - look.tileW - 1.1f * q, mid, -1, a * lift);
+            float mid = tileTop + look.tileH / 2 + up, x = tileLeft(ui.rowAt);
+            boolean before = ui.rowAt > 0, after = ui.rowAt < row.size() - 1;
+            if (rtl ? before : after) arrow(c, x + look.tileW + 1.1f * q, mid, 1, a * lift);
+            if (rtl ? after : before) arrow(c, x - 1.1f * q, mid, -1, a * lift);
         }
     }
 
     private void tile(Canvas c, int i, float dy, float a) {
         App app = row.get(i);
-        look.tile(c, app, right - Math.max(0, app.slot) * step - look.tileW, tileTop + dy, a, true);
+        look.tile(c, app, tileLeft(Math.max(0, app.slot)), tileTop + dy, a, true);
     }
 
     /** A disc on the ring with a chevron: the tile can go this way. */

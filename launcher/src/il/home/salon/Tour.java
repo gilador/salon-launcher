@@ -2,20 +2,14 @@ package il.home.salon;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
-/** The distant places on offer, in the order they come round, which of them were chosen, and how often they change. */
+/** The distant places on offer, in the order they come round, which of them were chosen, and how often they change. Words has their names. */
 final class Tour {
     static final String[] KEYS = {"alps", "giza", "paris", "fuji", "santorini", "newyork", "norway", "venice", "london", "jerusalem",
             "machu", "taj", "wall", "kilimanjaro", "rio", "sydney", "monument", "halong", "holland"};
-    static final String[] NAMES = {"האלפים", "הפירמידות", "פריז", "הר פוג'י", "סנטוריני", "ניו יורק", "נורווגיה", "ונציה", "לונדון", "ירושלים",
-            "מאצ'ו פיצ'ו", "טאג' מהאל", "החומה בסין", "קילימנג'רו", "ריו", "סידני", "מוניומנט ואלי", "הא לונג", "הולנד"};
-    /** What the small line on the home screen says. */
-    static final String[] CAPTIONS = {"האלפים, שווייץ", "הפירמידות בגיזה, מצרים", "פריז, צרפת", "הר פוג'י, יפן", "סנטוריני, יוון", "ניו יורק, ארצות הברית",
-            "הפיורדים, נורווגיה", "ונציה, איטליה", "לונדון, בריטניה", "ירושלים, ישראל", "מאצ'ו פיצ'ו, פרו", "טאג' מהאל, הודו", "החומה הגדולה, סין",
-            "קילימנג'רו, טנזניה", "ריו דה ז'ניירו, ברזיל", "סידני, אוסטרליה", "מוניומנט ואלי, ארצות הברית", "מפרץ הא לונג, וייטנאם", "טחנות הרוח, הולנד"};
     /** Each divides a day, so that places change on round minutes. */
     static final int[] MINUTES = {5, 10, 15, 30, 60, 180};
-    static final String[] PACES = {"5 דקות", "10 דקות", "15 דקות", "חצי שעה", "שעה", "3 שעות"};
     static final int DEFAULT_MINUTES = 10;
 
     private final boolean[] hidden = new boolean[KEYS.length];
@@ -60,12 +54,12 @@ final class Tour {
         for (int i = 0; ; i++) if (!hidden[i] && left-- == 0) return i;
     }
 
-    /** For the settings: how many are chosen, and how often they change. */
+    /** For the settings: how many are chosen, and how often they change. Words has their names. */
     String summary() {
-        return chosen() == KEYS.length ? "כולם" : chosen() + " מתוך " + KEYS.length;
+        return chosen() == KEYS.length ? Words.now.all : String.format(Locale.ROOT, Words.now.some, chosen(), KEYS.length);
     }
 
     String every() {
-        return "כל " + PACES[pace];
+        return String.format(Locale.ROOT, Words.now.every, Words.now.paces[pace]);
     }
 }

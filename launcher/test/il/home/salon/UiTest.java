@@ -21,6 +21,7 @@ final class UiTest implements Ui.Host {
     @Override public void openInput(int i) { log += "input " + i + ";"; }
     @Override public void openTvSettings() { log += "tv;"; }
     @Override public void cityChosen(int i) { log += "city " + i + ";"; }
+    @Override public void languageChosen(int i) { log += "language " + i + ";"; }
     @Override public void tourChanged() { log += "tour;"; }
     @Override public void rowChanged() { log += "row;"; }
     @Override public void panelOpened(int panel) { log += "panel " + panel + ";"; }
@@ -59,6 +60,23 @@ final class UiTest implements Ui.Host {
         moving();
         grid();
         panels();
+        leftToRight();
+    }
+
+    private static void leftToRight() {
+        Words.use("fr", new ArrayList<java.util.Locale>());
+        UiTest t = new UiTest("abc");
+        t.go(Ui.LEFT, Ui.RIGHT);
+        t.ok();
+        eq("the row starts at the left", "launch b;", t.took());
+        t.hold();
+        t.ok();
+        t.go(Ui.RIGHT);
+        eq("and moves that way", "acb", t.row());
+        t.ok();
+        t.go(Ui.UP, Ui.RIGHT, Ui.RIGHT);
+        eq("so does the menu", Ui.MENU_SETTINGS, t.ui.menuAt);
+        Words.use("he", new ArrayList<java.util.Locale>());
     }
 
     private static void focus() {
@@ -274,6 +292,14 @@ final class UiTest implements Ui.Host {
         t.ok();
         t.ui.back();
         eq("back from the pace", Ui.SETTINGS, t.ui.panel);
+        t.go(Ui.DOWN);
+        t.ok();
+        eq("languages open on the TV's own", 0, t.ui.at);
+        t.took();
+        t.go(Ui.LEFT);
+        t.ok();
+        eq("chosen language", "language 1;panel " + Ui.SETTINGS + ";", t.took());
+        eq("on the language line", Ui.SET_LANGUAGE, t.ui.at);
     }
 
     private static void panels() {

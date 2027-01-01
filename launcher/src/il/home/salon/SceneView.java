@@ -2,7 +2,9 @@ package il.home.salon;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.icu.text.SimpleDateFormat;
 import android.os.SystemClock;
+import android.text.format.DateFormat;
 import android.util.Log;
 import android.view.Choreographer;
 import android.view.Display;
@@ -150,7 +152,16 @@ final class SceneView extends View implements Choreographer.FrameCallback {
         update();
     }
 
+    /** Everything that was lettered or laid out in the old language is made again. */
+    void languageChanged() {
+        size(getWidth(), getHeight());
+    }
+
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+        size(w, h);
+    }
+
+    private void size(int w, int h) {
         if (scene != null) {
             scene.release();
             overlay.release();
@@ -303,6 +314,13 @@ final class SceneView extends View implements Choreographer.FrameCallback {
 
     // ---- time
 
+    private static String date(Calendar k) {
+        if (Words.now.language.equals("he")) return Overlay.date(k.get(Calendar.DAY_OF_WEEK) - 1, k.get(Calendar.DAY_OF_MONTH), k.get(Calendar.MONTH));
+        Locale l = Words.now.locale;
+        String s = new SimpleDateFormat(DateFormat.getBestDateTimePattern(l, "EEEEdMMMM"), l).format(k.getTime());
+        return s.substring(0, 1).toUpperCase(l) + s.substring(1);
+    }
+
     /** Once a second: move the sun, decide who is out, and re-letter the overlay if what it says has changed. */
     private void clock() {
         long now = System.currentTimeMillis(), local = now + TimeZone.getDefault().getOffset(now);
@@ -324,7 +342,7 @@ final class SceneView extends View implements Choreographer.FrameCallback {
         shownFresh = fresh;
         Calendar k = Calendar.getInstance();
         overlay.setText(String.format(Locale.US, "%02d:%02d", minute / 60, minute % 60),
-                Overlay.date(k.get(Calendar.DAY_OF_WEEK) - 1, k.get(Calendar.DAY_OF_MONTH), k.get(Calendar.MONTH)),
+                date(k),
                 fresh ? Math.round(temp) + "°" : "", r == null ? "" : Rules.label(r.code, condition));
     }
 }

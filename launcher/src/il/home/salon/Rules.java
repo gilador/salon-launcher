@@ -4,6 +4,8 @@ package il.home.salon;
 final class Rules {
     enum Family {SWINGS, COATS, INSIDE}
 
+    /** Its place in Words, after World's four. */
+    private static final int SNOW = 4;
     static final long HOUR = 3600000L;
     /** The house sleeps from 23:20 until 5:18. */
     static final float BED = 23 + 20 / 60f, WAKE = 5.3f;
@@ -22,7 +24,7 @@ final class Rules {
     }
 
     static String label(int wmo, int condition) {
-        return condition != World.STORM && snow(wmo) ? "שלג" : World.NAMES[condition];
+        return condition != World.STORM && snow(wmo) ? Words.now.weather[SNOW] : Words.now.weather[condition];
     }
 
     /** Dry and 15 degrees or more, as the number on screen says. An unknown temperature is not mild. */

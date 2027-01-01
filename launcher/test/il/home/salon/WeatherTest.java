@@ -52,11 +52,10 @@ final class WeatherTest {
         eq("escapes", "a\"\u05d0\n", Json.parse("\"a\\\"\\u05d0\\n\""));
         eq("bad escape", null, Json.parse("\"\\u05\""));
 
-        eq("cities", 15, Cities.NAMES.length);
         eq("a place for each", 15, Cities.AT.length);
-        eq("default", "תל אביב", Cities.NAMES[0]);
+        eq("default", "תל אביב", Words.now.cities[0]);
         for (int i = 0; i < Cities.AT.length; i++) {
-            ok(Cities.NAMES[i] + " is in Israel", Cities.AT[i][0] > 29.4 && Cities.AT[i][0] < 33.4 && Cities.AT[i][1] > 34.2 && Cities.AT[i][1] < 35.7);
+            ok(Words.now.cities[i] + " is in Israel", Cities.AT[i][0] > 29.4 && Cities.AT[i][0] < 33.4 && Cities.AT[i][1] > 34.2 && Cities.AT[i][1] < 35.7);
         }
         String url = Weather.url(0);
         ok("https only", url.startsWith("https://api.open-meteo.com/v1/forecast?latitude=32.08&longitude=34.78&"));

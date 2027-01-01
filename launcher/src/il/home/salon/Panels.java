@@ -7,12 +7,10 @@ import java.util.List;
 
 /** The panels over the scene: dark glass, the row's type and its ring. Each fades and rises in, and fades out. */
 final class Panels {
-    private static final String[] TITLE = {"", "כל האפליקציות", "HDMI", "הגדרות", "עיר למזג האוויר", "מקומות ברקע", "החלפת מקום"};
-    private static final String[] SETTING = {"הגדרות הטלוויזיה", "עיר למזג האוויר", "מקומות ברקע", "החלפת מקום"};
-    private static final String[] ACTION = {"הזזה", "הסרה מהשורה", "הוספה לשורה"};
-    static final String CREDIT = "מזג אוויר: Open-Meteo.com, רישיון CC BY 4.0", SOURCES = "מקורות הטלוויזיה", HINT = "לחיצה ארוכה על OK להוספה או הסרה";
     private static final float FADE = .06f, NOTICE = 3.2f;
 
+    private final boolean rtl = Words.now.rtl;
+    private final Paint.Align start = rtl ? Paint.Align.RIGHT : Paint.Align.LEFT, end = rtl ? Paint.Align.LEFT : Paint.Align.RIGHT;
     private final Ui ui;
     private final List<App> grid;
     private final List<Ports.Port> ports;
@@ -48,20 +46,20 @@ final class Panels {
     }
 
     static String action(int a) {
-        return ACTION[a];
+        return Words.now.actions[a];
     }
 
     static String setting(int i) {
-        return SETTING[i];
+        return Words.now.settings[i];
     }
 
     /** What a line of the settings is set to. */
     static String value(Ui ui, int i) {
-        return i == Ui.SET_CITY ? Cities.NAMES[ui.city] : i == Ui.SET_PLACES ? ui.tour.summary() : i == Ui.SET_PACE ? ui.tour.every() : "";
+        return i == Ui.SET_CITY ? Words.now.cities[ui.city] : i == Ui.SET_PLACES ? ui.tour.summary() : i == Ui.SET_PACE ? ui.tour.every() : i == Ui.SET_LANGUAGE ? Words.now.languages()[ui.language] : "";
     }
 
     static String title(int panel) {
-        return TITLE[panel];
+        return panel == Ui.NONE ? "" : panel <= Ui.SETTINGS ? Words.now.menu[panel - Ui.APPS] : Words.now.settings[panel - Ui.CITIES + Ui.SET_CITY];
     }
 
     void notice(String text) {
@@ -97,7 +95,7 @@ final class Panels {
         if (open == 0) shown = Ui.NONE;
         if (shown != Ui.NONE) {
             measure();
-            float x = r - pad() - lineW - shownAt % cols * pitchX, y = shownAt / cols * pitchY;
+            float x = cell(shownAt % cols), y = shownAt / cols * pitchY;
             if (shown == Ui.APPS) {
                 float view = b - top, all = (count + cols - 1) / cols * pitchY + q, to = scroll;
                 if (y - q < to) to = y - q;
@@ -127,7 +125,7 @@ final class Panels {
         menuFor = ui.target;
         menuRing.lose();
         menuCount = ui.actionCount;
-        for (int i = 0; i < menuCount; i++) menuItems[i] = ACTION[ui.actions[i]];
+        for (int i = 0; i < menuCount; i++) menuItems[i] = action(ui.actions[i]);
         menuTitle = "";
         for (int i = 0; i < grid.size(); i++) if (grid.get(i).pkg.equals(menuFor)) menuTitle = look.fit(look.bold, grid.get(i).label, 1.7f, 20 * q);
         float h = menuHeight();
@@ -146,6 +144,16 @@ final class Panels {
 
     private float pad() {
         return shown == Ui.APPS ? 3 * q : 2 * q;
+    }
+
+    /** The left edge of a column. They fill from the side that reading starts at. */
+    private float cell(int col) {
+        return rtl ? r - pad() - lineW - col * pitchX : l + pad() + col * pitchX;
+    }
+
+    /** A point this far in from the side of a box where reading starts. */
+    private float from(float left, float right, float in) {
+        return rtl ? right - in : left + in;
     }
 
     private void measure() {
@@ -174,9 +182,14 @@ final class Panels {
             count = Ui.choices(shown).length;
             lineH = (shown == Ui.PLACES ? 3.3f : 4.4f) * q; // seven lines of places end above the row
             if (shown == Ui.PLACES) gap = .8f * q;
-            w = 54;
+            w = 60;
         } else {
             count = shown == Ui.SETTINGS ? Ui.SETTINGS_LINES : Math.max(1, ports.size());
+            if (shown == Ui.SETTINGS) { // these too end above the row
+                lineH = 4.1f * q;
+                gap = .9f * q;
+                w = 44;
+            }
         }
         r = l + w * q;
         lineW = (r - l - 4 * q - (cols - 1) * 1.5f * q) / cols;
@@ -192,7 +205,7 @@ final class Panels {
             c.save();
             c.translate(0, (1 - open) * 1.2f * q);
             look.surface(c, l, t, r, b, 1.6f * q, Look.GLASS, .88f * open);
-            look.text(c, look.bold, TITLE[shown], r - pad(), t + (shown == Ui.APPS ? 3.3f : 2.9f) * q, 2.2f, Paint.Align.RIGHT, open);
+            look.text(c, look.bold, title(shown), from(l, r, pad()), t + (shown == Ui.APPS ? 3.3f : 2.9f) * q, 2.2f, start, open);
             if (shown == Ui.APPS) apps(c);
             else lines(c);
             c.restore();
@@ -208,14 +221,14 @@ final class Panels {
     }
 
     private void apps(Canvas c) {
-        look.text(c, look.plain, HINT, l + pad(), t + 3.3f * q, 1.4f, Paint.Align.LEFT, .65f * open);
+        look.text(c, look.plain, Words.now.hint, from(r, l, -pad()), t + 3.3f * q, 1.4f, end, .65f * open);
         c.save();
         c.clipRect(l, top, r, b);
         c.translate(0, top + q - scroll);
         int from = Math.max(0, (int) (scroll / pitchY) - 1) * cols, to = Math.min(count, ((int) ((scroll + b - top) / pitchY) + 1) * cols);
         for (int i = from; i < to; i++) {
             App app = grid.get(i);
-            float x = r - pad() - lineW - i % cols * pitchX, y = i / cols * pitchY;
+            float x = cell(i % cols), y = i / cols * pitchY;
             look.tile(c, app, x, y, open, false);
             look.text(c, look.plain, app.caption, x + lineW / 2, y + lineH + 1.9f * q, 1.45f, Paint.Align.CENTER, (i == shownAt ? 1 : .75f) * open);
         }
@@ -224,29 +237,35 @@ final class Panels {
     }
 
     private void lines(Canvas c) {
+        String[] names = shown >= Ui.CITIES ? Ui.choices(shown) : null;
         c.save();
         c.translate(0, top);
         for (int i = 0; i < count; i++) {
-            float x = r - pad() - lineW - i % cols * pitchX, y = i / cols * pitchY, mid = y + lineH / 2;
+            float x = cell(i % cols), y = i / cols * pitchY, mid = y + lineH / 2;
             look.surface(c, x, y, x + lineW, y + lineH, look.corner, 0xffffff, (i == shownAt ? .16f : .08f) * open);
             String name, note = "";
             if (shown >= Ui.CITIES) {
-                name = Ui.choices(shown)[i];
+                name = names[i];
                 if (ui.chosen(shown, i)) {
                     look.fill.setColor(M.alpha(0xffcc76, open));
-                    c.drawCircle(x + 1.7f * q, mid, .45f * q, look.fill);
+                    c.drawCircle(from(x + lineW, x, -1.7f * q), mid, .45f * q, look.fill);
                 }
             } else if (shown == Ui.SETTINGS) {
-                name = SETTING[i];
+                name = setting(i);
                 note = value(ui, i);
             } else {
-                name = ports.isEmpty() ? SOURCES : ports.get(i).name;
+                name = ports.isEmpty() ? Words.now.sources : ports.get(i).name;
                 if (!ports.isEmpty()) note = ports.get(i).note;
             }
-            look.text(c, look.bold, name, x + lineW - 1.7f * q, mid, 1.9f, Paint.Align.RIGHT, open);
-            look.text(c, look.plain, note, x + 1.7f * q, mid, 1.7f, Paint.Align.LEFT, .75f * open);
+            float room = lineW - (names != null ? 4.6f : 3.4f) * q; // beside the dot
+            if (!note.isEmpty()) {
+                float size = look.shrink(look.plain, note, 1.7f, room * .45f);
+                look.text(c, look.plain, note, from(x + lineW, x, -1.7f * q), mid, size, end, .75f * open);
+                room -= look.plain.measureText(note) + 1.2f * q;
+            }
+            look.text(c, look.bold, name, from(x, x + lineW, 1.7f * q), mid, 1.9f, start, open, room);
         }
-        if (shown == Ui.SETTINGS) look.text(c, look.plain, CREDIT, r - pad(), b - top - 2.4f * q, 1.45f, Paint.Align.RIGHT, .65f * open);
+        if (shown == Ui.SETTINGS) look.text(c, look.plain, Words.now.credit, from(l, r, pad()), b - top - 2.4f * q, 1.45f, start, .65f * open);
         ring.draw(c, 0, open);
         c.restore();
     }
@@ -256,11 +275,11 @@ final class Panels {
         c.save();
         c.translate(0, (1 - a) * 1.2f * q);
         look.surface(c, x, menuY, x + 24 * q, menuY + menuHeight(), 1.6f * q, Look.GLASS, .95f * a);
-        look.text(c, look.bold, menuTitle, x + 22.4f * q, menuY + 2.4f * q, 1.7f, Paint.Align.RIGHT, .75f * a);
+        look.text(c, look.bold, menuTitle, from(x, x + 24 * q, 1.6f * q), menuY + 2.4f * q, 1.7f, start, .75f * a);
         for (int i = 0; i < menuCount; i++) {
             float y = menuY + (4.6f + i * 5.8f) * q;
             look.surface(c, x + 1.6f * q, y, x + 22.4f * q, y + 4.6f * q, look.corner, 0xffffff, (i == ui.targetAt ? .16f : .08f) * a);
-            look.text(c, look.bold, menuItems[i], x + 20.8f * q, y + 2.3f * q, 1.9f, Paint.Align.RIGHT, a);
+            look.text(c, look.bold, menuItems[i], from(x, x + 24 * q, 3.2f * q), y + 2.3f * q, 1.9f, start, a, 17.6f * q);
         }
         menuRing.draw(c, 0, a);
         c.restore();

@@ -46,6 +46,18 @@ final class Look {
         c.drawText(s, x, y - (p.ascent() + p.descent()) / 2, p);
     }
 
+    /** The same, made smaller when it is wider than it may be. */
+    void text(Canvas c, Paint p, String s, float x, float y, float size, Paint.Align align, float a, float width) {
+        if (s == null || s.isEmpty()) return;
+        text(c, p, s, x, y, shrink(p, s, size, width), align, a);
+    }
+
+    float shrink(Paint p, String s, float size, float width) {
+        p.setTextSize(size * q);
+        float w = p.measureText(s);
+        return w <= width ? size : size * width / w;
+    }
+
     /** Cuts text to a width. Allocates, so it is for when content changes. */
     String fit(Paint p, String s, float size, float width) {
         p.setTextSize(size * q);

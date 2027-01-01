@@ -8,7 +8,7 @@
 ## Global Constraints
 - Package `il.home.salon`, label "הסלון", minSdk and targetSdk 28, no libraries
 - INTERNET is the only permission. **No HOME category anywhere in this stage**
-- All interface text in Hebrew, RTL whatever the TV's locale (it is en-US). No full stop at the end of a label
+- All interface text in Hebrew, RTL whatever the TV's locale (it is en-US). Since version 1.4 the launcher follows the TV's language instead, see `Words.java`. No full stop at the end of a label
 - 30fps, at most 40MB PSS on screen, no allocation per frame in steady state, all I/O and image decoding off the UI thread
 - No drawing and no network when stopped; frozen on `onPause`, still drawn
 

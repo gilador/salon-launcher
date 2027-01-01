@@ -18,7 +18,9 @@ import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 /** Connects the parts: keys to Ui, Ui's wishes to Android, and Android's news back to what is drawn. */
 public final class MainActivity extends Activity implements Ui.Host, SceneView.Listener, Apps.Listener, Weather.Listener {
@@ -61,6 +63,8 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
         apps = new Apps(this, this);
         weather = new Weather(prefs, this);
         ui.city = weather.city();
+        ui.language = Math.max(0, Arrays.asList(Words.CODES).indexOf(prefs.getString("language", "")));
+        speak(getResources().getConfiguration());
         reader = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
         view = new SceneView(this, ui, this);
         view.setWeather(weather.last());
@@ -133,7 +137,16 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
 
     @Override public void onConfigurationChanged(Configuration now) {
         super.onConfigurationChanged(now);
-        apps.reload();
+        if (speak(now)) view.languageChanged();
+        apps.reload(); // the other apps' names are in the TV's language
+        describe();
+    }
+
+    /** True when the words changed. */
+    private boolean speak(Configuration tv) {
+        ArrayList<Locale> l = new ArrayList<Locale>();
+        for (int i = 0; i < tv.getLocales().size(); i++) l.add(tv.getLocales().get(i));
+        return Words.use(Words.CODES[ui.language], l);
     }
 
     // ---- the screensaver stays away while the view is in use
@@ -205,13 +218,13 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
         } catch (RuntimeException e) {
             Log.w(TAG, "launch " + pkg + ": " + e);
-            notice("לא הצלחנו לפתוח את האפליקציה");
+            notice(Words.now.noApp);
             apps.refresh();
         }
     }
 
     @Override public void openInput(int i) {
-        if (!Inputs.open(this, i < ports.size() ? ports.get(i).id : null)) notice("לא הצלחנו לעבור למקור הזה");
+        if (!Inputs.open(this, i < ports.size() ? ports.get(i).id : null)) notice(Words.now.noInput);
     }
 
     @Override public void openTvSettings() {
@@ -219,12 +232,19 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
             startActivity(new Intent(Settings.ACTION_SETTINGS));
         } catch (RuntimeException e) {
             Log.w(TAG, "settings: " + e);
-            notice("לא הצלחנו לפתוח את ההגדרות");
+            notice(Words.now.noSettings);
         }
     }
 
     @Override public void cityChosen(int i) {
         weather.setCity(i);
+    }
+
+    @Override public void languageChosen(int i) {
+        prefs.edit().putString("language", Words.CODES[i]).apply();
+        if (!speak(getResources().getConfiguration())) return;
+        view.languageChanged();
+        apps.refresh(); // sorted another way
     }
 
     @Override public void tourChanged() {
@@ -299,10 +319,10 @@ public final class MainActivity extends Activity implements Ui.Host, SceneView.L
         String s;
         if (ui.target != null) s = label(ui.target) + ", " + Panels.action(ui.actions[ui.targetAt]);
         else if (ui.panel == Ui.APPS) s = Panels.title(Ui.APPS) + ", " + (ui.at < ui.apps.size() ? label(ui.apps.get(ui.at)) : "");
-        else if (ui.panel == Ui.HDMI) s = ui.at < ports.size() ? ports.get(ui.at).name + " " + ports.get(ui.at).note : Panels.SOURCES;
-        else if (ui.panel == Ui.SETTINGS) s = Panels.setting(ui.at) + ", " + Panels.value(ui, ui.at) + ", " + Panels.CREDIT;
-        else if (ui.panel >= Ui.CITIES) s = Panels.title(ui.panel) + ", " + Ui.choices(ui.panel)[ui.at] + (ui.chosen(ui.panel, ui.at) ? ", נבחר" : "");
-        else if (ui.onMenu) s = Overlay.menuName(ui.menuAt);
+        else if (ui.panel == Ui.HDMI) s = ui.at < ports.size() ? ports.get(ui.at).name + " " + ports.get(ui.at).note : Words.now.sources;
+        else if (ui.panel == Ui.SETTINGS) s = Panels.setting(ui.at) + ", " + Panels.value(ui, ui.at) + ", " + Words.now.credit;
+        else if (ui.panel >= Ui.CITIES) s = Panels.title(ui.panel) + ", " + Ui.choices(ui.panel)[ui.at] + (ui.chosen(ui.panel, ui.at) ? ", " + Words.now.chosen : "");
+        else if (ui.onMenu) s = Words.now.menu[ui.menuAt];
         else if (ui.rowAt < ui.row.size()) s = label(ui.row.get(ui.rowAt)) + (ui.moving ? ", " + Panels.action(Ui.MOVE) + ", " + (ui.rowAt + 1) : "");
         else s = "";
         if (s.equals(described)) return;

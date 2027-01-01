@@ -25,7 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 
 /**
- * The plain screen shown when the ordinary one keeps failing. Shares no code with it on purpose: standard
+ * The plain screen shown when the ordinary one keeps failing. Shares only the words with it, on purpose: standard
  * buttons only, no pictures, no network, no saved settings.
  */
 public final class SafeActivity extends Activity {
@@ -34,35 +34,37 @@ public final class SafeActivity extends Activity {
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        Words.use("", Collections.singletonList(getResources().getConfiguration().getLocales().get(0)));
+        Words words = Words.now;
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        page.setLayoutDirection(words.rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         page.setPadding(dp(48), dp(32), dp(48), dp(32));
 
-        page.addView(text("מצב חירום", 30));
-        page.addView(text("המסך הרגיל נתקל בתקלה כמה פעמים ברצף, ולכן נפתח מסך פשוט. האפליקציות עובדות כרגיל", 17));
+        page.addView(text(words.safeTitle, 30));
+        page.addView(text(words.safeText, 17));
 
         LinearLayout tools = line(page);
-        Button again = add(tools, "לנסות שוב את המסך הרגיל", new View.OnClickListener() {
+        Button again = add(tools, words.safeRetry, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 Safety.of(SafeActivity.this).retry();
                 startActivity(new Intent(SafeActivity.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 finish();
             }
         });
-        add(tools, "החזרת המסך של Google", new View.OnClickListener() {
+        add(tools, words.safeGoogle, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 // its page in the TV's settings, which has the button that enables it
                 if (!open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", GOOGLE, null)))) open(new Intent(Settings.ACTION_SETTINGS));
             }
         });
-        add(tools, "הגדרות הטלוויזיה", new View.OnClickListener() {
+        add(tools, words.settings[Ui.SET_TV], new View.OnClickListener() {
             @Override public void onClick(View v) {
                 open(new Intent(Settings.ACTION_SETTINGS));
             }
         });
 
-        page.addView(text("אפליקציות", 20));
+        page.addView(text(words.safeApps, 20));
         try {
             apps(page);
         } catch (RuntimeException e) { // the buttons above matter more

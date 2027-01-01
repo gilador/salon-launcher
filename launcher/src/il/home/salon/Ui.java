@@ -6,11 +6,11 @@ import java.util.List;
 /** What has focus, which panel is open, and what each key does. No Android and no drawing, so all of it is tested. */
 final class Ui {
     static final int LEFT = 0, RIGHT = 1, UP = 2, DOWN = 3;
-    /** Top menu, right to left. */
+    /** Top menu, in reading order. */
     static final int MENU_APPS = 0, MENU_HDMI = 1, MENU_SETTINGS = 2, MENU = 3;
-    static final int NONE = 0, APPS = 1, HDMI = 2, SETTINGS = 3, CITIES = 4, PLACES = 5, PACE = 6;
+    static final int NONE = 0, APPS = 1, HDMI = 2, SETTINGS = 3, CITIES = 4, PLACES = 5, PACE = 6, LANGUAGES = 7;
     static final int APP_COLS = 5, CHOICE_COLS = 3;
-    static final int SET_TV = 0, SET_CITY = 1, SET_PLACES = 2, SET_PACE = 3, SETTINGS_LINES = 4;
+    static final int SET_TV = 0, SET_CITY = 1, SET_PLACES = 2, SET_PACE = 3, SET_LANGUAGE = 4, SETTINGS_LINES = 5;
     /** What the small menu of an app can offer. */
     static final int MOVE = 0, REMOVE = 1, ADD = 2;
 
@@ -20,6 +20,7 @@ final class Ui {
         void openTvSettings();
         void cityChosen(int index);
         void tourChanged();
+        void languageChosen(int index);
         void rowChanged();
         void panelOpened(int panel);
         void notice(String text);
@@ -31,7 +32,8 @@ final class Ui {
     /** Installed apps in grid order, and the ones in the row. */
     final ArrayList<String> apps = new ArrayList<String>(), row = new ArrayList<String>();
     boolean loaded;
-    int inputs, city;
+    /** language is an index into Words.CODES. */
+    int inputs, city, language;
 
     boolean onMenu, moving;
     int rowAt, menuAt;
@@ -96,14 +98,19 @@ final class Ui {
             if (at == SET_TV) host.openTvSettings();
             else if (at == SET_CITY) open(CITIES, city);
             else if (at == SET_PLACES) open(PLACES, 0);
-            else open(PACE, tour.pace);
+            else if (at == SET_PACE) open(PACE, tour.pace);
+            else open(LANGUAGES, language);
         } else if (panel == PLACES) { // any number of them, so it stays open
             if (tour.toggle(at)) host.tourChanged();
-            else host.notice("צריך להשאיר לפחות מקום אחד");
+            else host.notice(Words.now.lastPlace);
         } else if (panel == PACE) {
             tour.pace = at;
             host.tourChanged();
             open(SETTINGS, SET_PACE);
+        } else if (panel == LANGUAGES) {
+            language = at;
+            host.languageChosen(at);
+            open(SETTINGS, SET_LANGUAGE);
         } else {
             city = at;
             host.cityChosen(at);
@@ -118,7 +125,7 @@ final class Ui {
             return;
         }
         if (action == ADD && !store.add(pkg, apps)) {
-            host.notice("השורה מלאה");
+            host.notice(Words.now.rowFull);
             return;
         }
         if (action == REMOVE) store.remove(pkg);
@@ -140,7 +147,7 @@ final class Ui {
         } else if (target != null) {
             target = null;
         } else if (panel >= CITIES) {
-            at = panel == CITIES ? SET_CITY : panel == PLACES ? SET_PLACES : SET_PACE;
+            at = panel == CITIES ? SET_CITY : panel == PLACES ? SET_PLACES : panel == PACE ? SET_PACE : SET_LANGUAGE;
             panel = SETTINGS;
         } else {
             panel = NONE;
@@ -156,7 +163,8 @@ final class Ui {
 
     void go(int key) {
         armed = false;
-        int along = key == LEFT ? 1 : key == RIGHT ? -1 : 0; // everything runs right to left
+        int along = key == LEFT ? 1 : key == RIGHT ? -1 : 0; // in reading order, which is right to left in Hebrew
+        if (!Words.now.rtl) along = -along;
         if (moving) {
             if (along == 0 || !store.move(row.get(rowAt), along, apps)) return;
             store.visible(apps, row);
@@ -197,11 +205,12 @@ final class Ui {
 
     /** The names in a panel of choices. */
     static String[] choices(int panel) {
-        return panel == CITIES ? Cities.NAMES : panel == PLACES ? Tour.NAMES : Tour.PACES;
+        Words w = Words.now;
+        return panel == CITIES ? w.cities : panel == PLACES ? w.places : panel == PACE ? w.paces : w.languages();
     }
 
     boolean chosen(int panel, int i) {
-        return panel == CITIES ? i == city : panel == PLACES ? tour.has(i) : i == tour.pace;
+        return panel == CITIES ? i == city : panel == PLACES ? tour.has(i) : i == (panel == PACE ? tour.pace : language);
     }
 
     // ---- the world changes underneath

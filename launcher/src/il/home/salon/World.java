@@ -6,7 +6,6 @@ final class World {
     static final float RISE = 6.65f, SET = 16.75f;
     static final int CLEAR = 0, CLOUDY = 1, RAIN = 2, STORM = 3;
     static final String[] KEYS = {"clear", "cloudy", "rain", "storm"};
-    static final String[] NAMES = {"בהיר", "מעונן", "גשום", "סוער"};
     static final int CLOUDS = 34;
 
     private static final float[] GREY = {0, .4f, .66f, .84f};

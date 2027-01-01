@@ -40,6 +40,7 @@ final class All {
     }
 
     public static void main(String[] args) {
+        run("Words", WordsTest::run);
         run("Rules", RulesTest::run);
         run("World", WorldTest::run);
         run("Light", LightTest::run);

@@ -20,7 +20,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -133,7 +132,7 @@ final class Apps {
             found.put(i.packageName, a);
         }
         ArrayList<App> l = new ArrayList<App>(found.values());
-        final Collator order = Collator.getInstance(new Locale("he"));
+        final Collator order = Collator.getInstance(Words.now.locale);
         Collections.sort(l, new Comparator<App>() {
             @Override public int compare(App a, App b) {
                 int d = order.compare(a.label, b.label);
