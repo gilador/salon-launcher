@@ -535,10 +535,15 @@ final class Scene {
         if (s.smoke > .02f) smoke(c);
         // lit glass and passing figures sit behind the house, showing through the holes baked in it
         int glass = M.mix(M.mix(0x7496a8, p[5], .15f + .5f * night), 0x222634, .25f);
-        window(c, 0, glass, L * .9f, 0);
-        window(c, 1, glass, L, .1f);
-        window(c, 2, glass, L * .94f, .55f);
-        window(c, 3, glass, L * .8f, 0);
+        window(c, 0, glass, L * .9f);
+        window(c, 1, glass, L);
+        window(c, 2, glass, L * .94f);
+        // on a day outdoors, only who is missing from the yard can be seen at a window
+        Yard yard = yards[s.play > s.out ? Yard.COOL : Yard.MILD];
+        float empty = 1 - M.sm(Math.max(s.out, s.play));
+        figure(c, 1, L, .1f, yard, empty, LIVING);
+        figure(c, 2, L * .94f, .55f, yard, empty, KITCHEN);
+        window(c, 3, glass, L * .8f);
         if (s.tv > .01f || s.nightlight > .01f) evening(c);
         cats(c);
         sprites.draw(c, Sprites.CABIN, housePaint);
@@ -594,16 +599,30 @@ final class Scene {
         c.restore();
     }
 
-    private void window(Canvas c, int i, int glass, float light, float who) {
+    private void window(Canvas c, int i, int glass, float light) {
         float[] g = Sprites.GLASS[i];
         float l = M.cl(light), x = g[0], y = g[1], w = g[2], h = g[3];
         rect(c, x - .4f, y - .4f, w + .8f, h + .8f, M.mix(glass, WARM, l));
-        if (who == 0 || l <= .3f) return;
-        float X = x - 8 + (float) M.frac(s.t * .035 + who) * (w + 16) * 2.6f;
+    }
+
+    private static final int[] LIVING = {Yard.MOTHER, Yard.GRANDMA}, KITCHEN = {Yard.FATHER, Yard.BIG, Yard.SMALL, Yard.TODDLER};
+
+    /** Somebody walking about in a lit room: the first of these who is in, or anybody when the whole family is. */
+    private void figure(Canvas c, int i, float light, float phase, Yard yard, float empty, int[] who) {
+        float[] g = Sprites.GLASS[i];
+        float l = M.cl(light), x = g[0], y = g[1], w = g[2], h = g[3], in = empty;
+        int one = who[0];
+        for (int p : who) {
+            if (yard.indoors(p) <= in) continue;
+            in = yard.indoors(p);
+            one = p;
+        }
+        if (l <= .3f || in < .02f) return;
+        float X = x - 8 + (float) M.frac(s.t * .035 + phase) * (w + 16) * 2.6f, low = Math.max(0, 1.13f - SIZE[one]) * 9;
         if (X < x - 4 || X > x + w + 4) return; // walked out of view
-        int k = M.alpha(0x5c3022, .6f * l);
-        dot(c, X, y + h * .42f, 2.3f, k);
-        oval(c, X, y + h + 1, 4, h * .5f, k);
+        int k = M.alpha(0x5c3022, .6f * l * in);
+        dot(c, X, y + h * .42f + low, 2.3f, k);
+        oval(c, X, y + h + 1 + low, 4, h * .5f, k);
     }
 
     /** Leans and thins with the wind. */
@@ -644,7 +663,7 @@ final class Scene {
             return;
         }
         // washing line
-        float y0 = porch - 24;
+        float y0 = porch - 24; // Yard.LINE_X and LINE are its place along the lawn
         rope = M.alpha(rope, o);
         for (int i = 0; i < 5; i++) seg(c, .6f, rope, 68 + 9 * i, lineY(y0, i * .2f), 77 + 9 * i, lineY(y0, (i + 1) * .2f));
         c.restore();
@@ -656,19 +675,21 @@ final class Scene {
     }
 
     private void laundry(Canvas c, float y0, float o) {
+        float[] hung = yards[Yard.MILD].hung;
         int key = M.alpha(yardKey, o) ^ yardKey >>> 24;
+        for (float q : hung) key = key * 31 + Math.round(q * 255);
         boolean paint = key != laundryKey;
         laundryKey = key;
         for (int i = 0; i < CLOTHS; i++) {
             float[] q = CLOTH[i];
-            float x = 68 + 45 * q[0], y = lineY(y0, q[0]), h = q[2], sw = s.bend(CX + x / 1000 + i * .02f) * 13, end = h - Math.abs(sw) * .2f;
+            float x = 68 + 45 * q[0], y = lineY(y0, q[0]), h = q[2], sw = s.bend(CX + x / 1000 + i * .02f) * 13 * hung[i], end = (h - Math.abs(sw) * .2f) * (.25f + .75f * hung[i]);
             int k = yard(CLOTH_C[i]);
             for (int r = 0; r < LAUNDRY_ROWS; r++) {
                 float t = Math.min(1, r / 3f), tm = 2 * t * (1 - t);
                 // the last row fades over one pixel, to soften the hem
-                float yy = y + tm * h * .5f + t * t * end + (r == 4 ? 1 / U : 0);
+                float yy = y + tm * h * .5f * (.25f + .75f * hung[i]) + t * t * end + (r == 4 ? 1 / U : 0);
                 laundry.row(i, r, CX * W + (x + sw * (tm * .3f + t * t)) * U, yy * U, q[1] * .5f * U);
-                if (paint) laundry.colour(i, r, k, r == 4 ? 0 : o);
+                if (paint) laundry.colour(i, r, k, r == 4 ? 0 : o * M.sm(hung[i] * 4));
             }
         }
         laundry.draw(c, CLOTHS, masks.white, mesh);
@@ -732,7 +753,7 @@ final class Scene {
         if (o < .01f) return;
         int act = y.act[i], clothes = y.mode * Yard.PEOPLE + i;
         boolean cool = y.mode == Yard.COOL, there = y.age[i] >= 0, walks = !there || act == Yard.TAG, rides = there && act <= Yard.SWING_B;
-        if (i == Yard.GRANDMA && there && act != Yard.INSIDE) return; // in a chair
+        if (i == Yard.GRANDMA && there && (act == Yard.PORCH || act == Yard.KNIT)) return; // in a chair
         float settle = there ? M.sm(y.age[i] / .6f) * M.sm(y.left[i] / .4f) : 0;
         float gait = (float) s.t * (i == Yard.TODDLER ? 11 : 8.5f) + i * 2, run = walks && y.show[i] >= 1 ? M.sin(gait) : act == Yard.BALL_LEFT || act == Yard.BALL_RIGHT ? .5f * M.sin(gait) : 0;
         boolean mat = act == Yard.CARS || act == Yard.BLOCKS || act == Yard.TREAT || act == Yard.SNACK || act == Yard.LUNCH;
@@ -768,6 +789,7 @@ final class Scene {
         }
 
         // where the hands are
+        boolean basket = i == Yard.GRANDMA && !there && (act == Yard.HANG || act == Yard.TAKE || y.was[i] == Yard.HANG || y.was[i] == Yard.TAKE);
         float fx = 3 + run * 2.4f, fy = hip - 2.4f, bx = -3 - run * 2.4f, by = hip - 2.4f, bite = 0;
         boolean eats = there && (act == Yard.TREAT || act == Yard.SNACK || act == Yard.LUNCH), carries = y.carrier == i, drives = act == Yard.CARS && there;
         if (rides) {
@@ -782,6 +804,17 @@ final class Scene {
             bx = M.lerp(bx, fx - .6f, push);
             fy = M.lerp(fy, hip - 6, push);
             by = M.lerp(by, hip - 5.4f, push);
+        } else if (i == Yard.GRANDMA && there && act != Yard.INSIDE) {
+            // down to the basket, then up to the line
+            float reach = M.sm(y.age[i] / .8f) * (.72f + .28f * M.sin(s.t * 1.3)) * M.sm(y.left[i] / .5f);
+            fx = M.lerp(fx, 3.4f, reach);
+            bx = M.lerp(bx, 1.4f, reach);
+            fy = M.lerp(fy, hip - 16.5f, reach);
+            by = M.lerp(by, hip - 16, reach);
+        } else if (basket) {
+            fx = 4.6f;
+            bx = 3.8f;
+            fy = by = hip - 3;
         } else if (act == Yard.WATER && there) {
             fx = M.lerp(fx, 5.2f, settle);
             fy = M.lerp(fy, hip - 3.4f, settle);
@@ -824,6 +857,8 @@ final class Scene {
         if (cool) limb(c, 1.5f, M.alpha(yard(Sprites.SCARF[i]), o), -1.6f, hip - 8.4f, -3 - Math.abs(blow) * 1.2f, hip - 6 + M.sin(s.air * 3 + i) * .6f);
         part(c, Sprites.HEAD + clothes, 0, hip, yardPaint);
         limb(c, cool ? 2.5f : 1.6f, sleeve, 1, hip - 7, fx, fy);
+        if (basket) basket(c, 5.2f, hip - 1.4f, act == Yard.HANG || y.was[i] == Yard.TAKE, o);
+        else if (act == Yard.HANG || act == Yard.TAKE) basket(c, 6.4f, -.2f, y.hung[3] < .5f, o * M.sm(y.left[i] / .3f));
         if (act == Yard.RAKE && there) rake(c, fx, fy, bx, by, o * settle);
         if (carries && act == Yard.LUNCH) {
             seg(c, .8f, M.alpha(yard(0xffb08a60), o), fx - 3.4f, fy - .6f, fx + 3.6f, fy - .6f);
@@ -841,6 +876,18 @@ final class Scene {
         }
         c.restore();
         if (act == Yard.WATER && there) hose(c, y.x[i] + 5.2f * size, y.y[i] + (hip - 3.4f) * size, y.y[i], o * settle);
+    }
+
+    private void basket(Canvas c, float x, float y, boolean full, float o) {
+        int cane = M.alpha(yard(0xffc09458), o), dark = M.alpha(yard(0xff96703e), o);
+        if (full) {
+            dot(c, x - 1.3f, y - 3.2f, 1.5f, M.alpha(yard(CLOTH_C[0]), o));
+            dot(c, x + 1.3f, y - 3.3f, 1.4f, M.alpha(yard(CLOTH_C[1]), o));
+            dot(c, x, y - 3.6f, 1.3f, M.alpha(yard(CLOTH_C[2]), o));
+        }
+        rect(c, x - 3, y - 3.1f, 6, 3.1f, cane);
+        seg(c, .5f, dark, x - 3.2f, y - 3.1f, x + 3.2f, y - 3.1f);
+        seg(c, .4f, dark, x - 3, y - 1.5f, x + 3, y - 1.5f);
     }
 
     private void sandwich(Canvas c, float x, float y, float size, float o) {
@@ -887,15 +934,19 @@ final class Scene {
         boolean there = y.age[i] >= 0, sips = there && y.act[i] == Yard.PORCH, knits = there && y.act[i] == Yard.KNIT;
         float a = o * (there ? M.sm(y.age[i] / .4f) * M.sm(y.left[i] / .3f) : 0);
         yardPaint.setAlpha(Math.round(o * 255));
-        part(c, Sprites.CHAIR, 0, -5, yardPaint);
+        // at the outer corner of the porch, turned towards the house and the children
+        c.save();
+        c.translate(Yard.PORCH_X, Yard.PORCH_Y);
+        c.scale(-1, 1);
+        c.translate(-45.5f, 0);
+        oval(c, 45.8f, .1f, 5.6f, .8f, M.alpha(0xff281e32, .35f * o));
+        sprites.draw(c, Sprites.CHAIR, yardPaint);
         if (sips) {
-            c.save();
-            c.translate(0, -5);
             yardPaint.setAlpha(Math.round(a * 255));
             sprites.draw(c, Sprites.GRANDMA, yardPaint);
             coffee(c, a);
-            c.restore();
         }
+        c.restore();
         c.save();
         c.translate(Yard.CHAIR_X - 45, 8);
         oval(c, 45.5f, .4f, 9, 1.3f, M.alpha(M.mix(s.p[4], 0, .3f), o));

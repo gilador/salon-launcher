@@ -11,13 +11,17 @@ package il.home.salon;
  */
 final class Yard {
     static final int KIDS = 3, PEOPLE = 6, BIG = 0, SMALL = 1, TODDLER = 2, FATHER = 3, MOTHER = 4, GRANDMA = 5;
-    static final int SWING_A = 0, SWING_B = 1, CARS = 2, BLOCKS = 3, BALL_LEFT = 4, BALL_RIGHT = 5, TREAT = 6, SNACK = 7, INSIDE = 8, TAG = 9, LUNCH = 10, PUSH = 11, WATER = 12, RAKE = 13, PORCH = 14, KNIT = 15;
+    static final int SWING_A = 0, SWING_B = 1, CARS = 2, BLOCKS = 3, BALL_LEFT = 4, BALL_RIGHT = 5, TREAT = 6, SNACK = 7, INSIDE = 8, TAG = 9, LUNCH = 10, PUSH = 11, WATER = 12, RAKE = 13, PORCH = 14, KNIT = 15, HANG = 16, TAKE = 17;
     static final int MILD = 0, COOL = 1;
 
     /** One building game: a block every 3.6s, then the tower comes down and everybody cheers. */
     static final int TOWER = 6;
     static final float GAME = 30, EACH = 3.6f, FALL = 24.5f, CHEER = 3;
-    static final float TOWER_X = -41, MAT_Y = 10, SWING_Y = 3.6f, CHAIR_X = 76;
+    static final float TOWER_X = -41, MAT_Y = 10, SWING_Y = 3.6f, CHAIR_X = 76, PORCH_X = 59, PORCH_Y = -1.6f;
+    /** The washing line, and where along it each of the four pieces hangs. */
+    static final float LINE_X = 68, LINE = 45;
+    static final float[] PEG = {.16f, .4f, .62f, .82f};
+    private static final float HANGING = 10, TAKING = 6;
     private static final float DOOR = .7f, TAG_X = -76, TAG_Y = 13;
     private static final float[] BEHIND = {1.3f, .7f, 0};
     private static final float[] SPEED = {21, 19, 14, 17, 17, 11};
@@ -29,13 +33,13 @@ final class Yard {
          {18, CARS, 66, BLOCKS, 126, TREAT, 154, SWING_A, 200, INSIDE, 214, SNACK, 238, CARS, 272, LUNCH, 300, BLOCKS, 332, TAG},
          {62, WATER, 144, PUSH, 203, RAKE, 300, INSIDE, 338, PUSH},
          {274, LUNCH, 300, BLOCKS, 332, INSIDE},
-         {100, KNIT, 215, INSIDE, 262, PORCH}},
+         {20, INSIDE, 62, HANG, 112, KNIT, 200, INSIDE, 268, TAKE, 300, PORCH}},
         {{18, BALL_LEFT, 100, INSIDE, 115, TREAT, 146, BLOCKS, 182, BALL_LEFT, 252, LUNCH, 280, BALL_LEFT, 314, TAG},
          {18, BALL_RIGHT, 100, BLOCKS, 120, TREAT, 146, INSIDE, 178, BALL_RIGHT, 252, LUNCH, 280, BALL_RIGHT, 314, TAG},
          {18, CARS, 60, BLOCKS, 120, TREAT, 146, BLOCKS, 182, CARS, 252, LUNCH, 280, BLOCKS, 314, TAG},
          {18, RAKE, 130, INSIDE, 190, RAKE},
          {254, LUNCH, 280, BLOCKS, 314, INSIDE},
-         {90, KNIT, 200, INSIDE, 245, PORCH}}};
+         {20, INSIDE, 70, KNIT, 180, INSIDE, 262, PORCH}}};
     static final int[] ROUND = {350, 332};
 
     final int mode;
@@ -53,6 +57,12 @@ final class Yard {
     float ball, ballX, ballUp;
     final float[] kick = new float[2];
 
+    /** The activity before this one. */
+    final int[] was = new int[PEOPLE];
+    /** How much of each piece of washing is on the line. */
+    final float[] hung = new float[PEG.length];
+
+    private float peg;
     private final float[] spot = new float[2];
 
     Yard(int mode) {
@@ -81,7 +91,15 @@ final class Yard {
             case PUSH: px = -150; py = SWING_Y; break;
             case WATER: px = 14 + on * 9 * M.sin(t * .16); py = 20; break;
             case RAKE: px = -138 + on * 6 * M.sin(t * .11); py = 18; break;
-            case PORCH: px = 45; py = -5; break;
+            case PORCH: px = PORCH_X; py = PORCH_Y; break;
+            case HANG: case TAKE: {
+                // along the line, from one piece of washing to the next
+                float q = act == HANG ? (float) (on * peg) : 3 - on * peg;
+                int n = (int) Math.min(2, q);
+                px = LINE_X + LINE * M.lerp(PEG[n], PEG[n + 1], M.cl(q - n)) - 2.5f;
+                py = -3;
+                break;
+            }
             case KNIT: px = CHAIR_X; py = 8; break;
             default: px = kid == MOTHER && act == LUNCH ? -17 : kid == TODDLER ? -50 : act == BLOCKS || kid == helper ? -32 : -63;
         }
@@ -123,8 +141,11 @@ final class Yard {
 
             float since = (float) (t - start);
             act[i] = to;
+            was[i] = from;
+            peg = 3;
             left[i] = (float) (end - t);
             spot(i, from, start, 1);
+            peg = 0;
             float x0 = spot[0], y0 = spot[1], wait = from == INSIDE ? DOOR : 0;
             spot(i, to, t, 0);
             float dx = spot[0] - x0, dy = spot[1] - y0, far = (float) Math.sqrt(dx * dx + dy * dy), walk = far / SPEED[i];
@@ -137,7 +158,8 @@ final class Yard {
                 face[i] = dx < 0 ? -1 : 1;
                 if ((to == TREAT || to == LUNCH) && from == INSIDE) carrier = i;
             } else {
-                spot(i, to, t, M.sm(age[i] / 2.5f));
+                peg = pegAt(to, age[i]);
+                spot(i, to, t, to == HANG || to == TAKE ? 1 : M.sm(age[i] / 2.5f));
                 x[i] = spot[0];
                 y[i] = spot[1];
                 face[i] = to == BALL_RIGHT || to == CARS || to == RAKE || i != TODDLER && (to == BLOCKS || (to == TREAT || to == LUNCH) && (i == helper || i == MOTHER)) ? -1 : 1;
@@ -156,7 +178,32 @@ final class Yard {
                 if (left[i] + g > GAME - .01f) game = g;
             }
         }
+        washing((float) (t - Math.floor(t / len) * len));
         ball(t);
+    }
+
+    /** From piece to piece: most of the time at one, then a few steps to the next. */
+    private static float pegAt(int act, float age) {
+        float q = age / (act == HANG ? HANGING : TAKING);
+        int n = (int) q;
+        return Math.min(3, n + M.sm((q - n - .8f) / .2f));
+    }
+
+    /** Grandmother hangs it out piece by piece, and takes it in when it is dry. */
+    private void washing(float in) {
+        int a = act[GRANDMA];
+        int[] s = script(GRANDMA, 0);
+        for (int n = 0; n < hung.length; n++) {
+            if (mode == COOL) hung[n] = 0;
+            else if (a == HANG) hung[n] = M.sm((age[GRANDMA] - n * HANGING - 3) / 2.5f);
+            else if (a == TAKE) hung[n] = 1 - M.sm((age[GRANDMA] - (3 - n) * TAKING - 2) / 1.5f);
+            else hung[n] = in >= s[4] && in < s[8] ? 1 : 0;
+        }
+    }
+
+    /** 0 to 1: this one is in the house, and may be seen passing a window. */
+    float indoors(int i) {
+        return act[i] != INSIDE ? 0 : M.sm(age[i] - DOOR - .5f) * M.sm(left[i] - .5f);
     }
 
     private void ball(double t) {
